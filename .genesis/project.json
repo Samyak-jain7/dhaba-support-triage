@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2026-12-31T13:52:36.547Z"
+    "updated_at": "2026-12-31T13:57:03.088Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "P5",
     "blocker": null,
-    "next_action": "12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next."
+    "next_action": "P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6."
   },
   "commands": {},
   "workflow": {
@@ -530,6 +530,18 @@
       "paths": [
         "evaluate.py"
       ]
+    },
+    {
+      "id": "KNOWLEDGE-f42aeb98",
+      "title": "P5 provisional scoring and policy replay",
+      "text": "12 of 12 recorded proposals reproduced the live results with no network access. Fixed AI-assisted reference comparison: 9 primary category matches plus 3 accepted alternatives, 10 severity matches, 3/3 correct approvals, 7/7 required referrals plus one extra, both injection attempts flagged and contained. Generic replies need review. Decision cost estimates INR 160 selected, INR 280 conservative, INR 160 lenient. Personal verdicts pending. Private case_review.md contains evidence and Codex draft ratings.",
+      "source": "P5 private observations, case review and three isolated policy replays",
+      "tags": [],
+      "recorded_at": "2026-12-31T13:57:02.715Z",
+      "paths": [
+        "evaluate.py",
+        "README.md"
+      ]
     }
   ],
   "tasks": [
@@ -977,8 +989,14 @@
           "kind": "command",
           "command": "uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P5-verify-9029629a-fc53-4028-b0e3-30d620fbe8b2.json",
+            "hash": "08cdffb1010f66f39ad28058905bc550e7c22eb4798f559c4433ad2d751f71a9",
+            "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71",
+            "config_hash": "46ca4678fb48144993db83d650843225bfe6da43e0a5ef547b182931f16b1b99",
+            "observed_at": "2026-12-31T13:56:45.015Z"
+          }
         },
         {
           "id": "independent-review",
@@ -989,13 +1007,13 @@
           "evidence": null
         }
       ],
-      "next_action": "12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next.",
+      "next_action": "P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.446Z",
-      "updated_at": "2026-12-31T13:52:24.059Z",
+      "updated_at": "2026-12-31T13:57:02.903Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -1236,6 +1254,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T13:41:13.484Z"
+    },
+    {
+      "id": "9029629a-fc53-4028-b0e3-30d620fbe8b2",
+      "task": "P5",
+      "kind": "gate",
+      "command": "uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 42585,
+      "child_pid": 42694,
+      "started_at": "2026-12-31T13:56:44.477Z",
+      "status": "passed",
+      "before_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71",
+      "config_hash": "46ca4678fb48144993db83d650843225bfe6da43e0a5ef547b182931f16b1b99",
+      "environment": {
+        "node": "v26.0.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T13:56:45.015Z"
     }
   ],
   "authorizations": [],
@@ -1243,14 +1285,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T13:52:36.528Z",
+    "at": "2026-12-31T13:57:03.071Z",
     "revision": {
-      "commit": "a96ddb3a4e0110c535c2c40983e256c93388cf2b",
+      "commit": "67511377466699727b795e68cac264db2507e6a5",
       "dirty": true,
-      "source_hash": "bba7ab4837ce236081d09fff874962f24d691a372da4aa6e63bbead89dc7f0d6"
+      "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71"
     },
     "active_task": "P5",
-    "next_action": "12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next."
+    "next_action": "P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6."
   },
   "legacy": null
 }

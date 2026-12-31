@@ -46,7 +46,7 @@
 - requirements: FR-5, FR-6, NFR-1, NFR-2, AC-1, AC-6, AC-7, AC-9
 - scope: evaluate.py, tests/test_evaluate.py, fixtures
 - gates: verify: uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py, independent-review: pending
-- next: 12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next.
+- next: P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6.
 
 ### P6 — Verify the clean-machine run and document results, outage design and authorship (60 min)
 

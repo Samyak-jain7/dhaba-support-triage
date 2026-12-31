@@ -1,0 +1,30 @@
+{
+  "task": "P5",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "9029629a-fc53-4028-b0e3-30d620fbe8b2",
+  "command": "uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py",
+  "started_at": "2026-12-31T13:56:44.477Z",
+  "observed_at": "2026-12-31T13:56:45.015Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "..........................                                               [100%]\n26 passed in 0.25s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "67511377466699727b795e68cac264db2507e6a5",
+    "dirty": true
+  },
+  "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71",
+  "before_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71",
+  "config_hash": "46ca4678fb48144993db83d650843225bfe6da43e0a5ef547b182931f16b1b99",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "08cdffb1010f66f39ad28058905bc550e7c22eb4798f559c4433ad2d751f71a9"
+}
