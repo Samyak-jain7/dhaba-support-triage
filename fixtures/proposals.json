@@ -1,0 +1,21 @@
+[
+  {
+    "key": {
+      "model_version": "synthetic-v1",
+      "prompt_version": "triage-v1",
+      "schema_version": "proposal-v1",
+      "input_sha256": "1e01db41368935aab78eb78d31e4b3f55e4e89199036399c6a61839c22911a1c"
+    },
+    "source": "synthetic",
+    "proposal": {
+      "category": "refund_request",
+      "severity": "medium",
+      "language": "english",
+      "confidence": 0.91,
+      "abstain": false,
+      "refund_requested": true,
+      "risks": [],
+      "acknowledgement": "I understand you missed the renewal reminder while travelling."
+    }
+  }
+]

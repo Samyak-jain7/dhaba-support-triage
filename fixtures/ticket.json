@@ -1,0 +1,16 @@
+{
+  "id": "demo-forest",
+  "received_at": "2026-05-03T15:00:00+05:30",
+  "subject": "Plan renewed while I was away",
+  "body": "I missed the reminder while travelling. Could I get a refund for today's renewal?",
+  "purchases": [
+    {
+      "id": "demo-receipt",
+      "type": "renewal",
+      "status": "successful",
+      "amount_inr": 249,
+      "at": "2026-05-03T05:00:00Z"
+    }
+  ],
+  "app_opens_since_renewal": 2
+}
