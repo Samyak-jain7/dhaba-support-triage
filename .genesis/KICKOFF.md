@@ -4,11 +4,11 @@
 
 - objective: Build a small, locally runnable POST /triage service for support agents with validated model output, policy-controlled refund decisions, safe retries, private logs and keyless replay. Document the 12-case evaluation, outage design and actual AI use.
 - phase/status: build/active
-- active task: P4 — Serve POST /triage with default replay, opt-in Claude and sanitized failures (45 min)
+- active task: P5 — Evaluate isolated runs and prepare the 12-case evidence for review (45 min)
 - blocker: none
-- next action: Independent P4 review pending. Final offline suite 173/173, P4 gate 53/53. Live Sonnet 5.6 via ant OAuth passed on one reviewed synthetic example and stored retry. No private tickets sent. Check privacy, fallback and HTTP tests before P5.
+- next action: Build private local-file evaluation and post-inference scoring. Verify with synthetic data first. Run the 12 cases privately using available recordings or separately authorized sanitized inference. Label missing evidence explicitly. Keep references out of inference, attribute ratings and separate live, replay and synthetic evidence. Compare three policies only if time permits.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: verify:pass, independent-review:pending
+- gates: verify:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,7 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 8b8814c219d78939c0198e028c0b9dd04042ef0361ab8388fc4481e6278b7708. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 5974af4fa26c84517f5dd9150c05c4636fa9de0f2386acf8429b8220a0c3698f. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-1472550e: Separate evaluation evidence and human judgments
+- DECISION-3e550416: Reviewed live input and diagnostic privacy
+- KNOWLEDGE-7de02c55: P1 offline verification
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
