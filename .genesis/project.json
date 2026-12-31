@@ -1,0 +1,941 @@
+{
+  "schema_version": 2,
+  "project": {
+    "name": "Dhaba support triage",
+    "mode": "init",
+    "profile": "prototype",
+    "objective": "Build a small, locally runnable POST /triage service for support agents with validated model output, policy-controlled refund decisions, safe retries, private logs and keyless replay. Document the 12-case evaluation, outage design and actual AI use.",
+    "constraints": [],
+    "non_goals": [],
+    "trust_boundary": "local repository",
+    "created_at": "2026-12-31T06:00:48.208Z",
+    "updated_at": "2026-12-31T13:09:28.451Z"
+  },
+  "policy": {
+    "ponytail": "full",
+    "autonomy": "human-in-the-loop",
+    "learned_rule_promotion": "human-required",
+    "cleanup": "propose-only",
+    "traces": {
+      "storage": "local",
+      "commit_raw": false,
+      "redact_secrets": true
+    }
+  },
+  "lifecycle": {
+    "phase": "build",
+    "status": "active",
+    "active_task": "P2",
+    "blocker": null,
+    "next_action": "Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned."
+  },
+  "commands": {},
+  "workflow": {
+    "type": "new-product",
+    "started_at": "2026-12-31T06:00:48.214Z",
+    "spec_check": {
+      "at": "2026-12-31T12:59:29.650Z",
+      "source_hash": "14f201d88c642731d11f334bc07226ea639ce0c73ccfaf4a566f2dae60539f57",
+      "requirements": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "NFR-1",
+        "NFR-2",
+        "NFR-3"
+      ]
+    },
+    "plan_check": {
+      "at": "2026-12-31T13:01:20.420Z",
+      "source_hash": "e6a3ce4892eb7adecc43b76c6ac16b893f2224656c6a6c5dfd4ef74c10342e63"
+    },
+    "plan_approval": {
+      "human": "Samyak",
+      "reason": "I approve the implementation plan. Let's start with P1 and keep the Genesis dashboard updated as you go.",
+      "at": "2026-12-31T13:03:06.410Z",
+      "source_hash": "e6a3ce4892eb7adecc43b76c6ac16b893f2224656c6a6c5dfd4ef74c10342e63"
+    }
+  },
+  "artifacts": [
+    {
+      "id": "SPEC-1",
+      "type": "specification",
+      "path": "SPEC.md",
+      "status": "approved",
+      "requirements": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "NFR-1",
+        "NFR-2",
+        "NFR-3"
+      ],
+      "source_hash": "14f201d88c642731d11f334bc07226ea639ce0c73ccfaf4a566f2dae60539f57",
+      "approval": {
+        "human": "Samyak",
+        "reason": "Samyak accepted the proposed evaluation strategy, assigned all implementation to Codex with dashboard steering, and requested the updated specification move to the implementation plan. This covers planning only.",
+        "at": "2026-12-31T12:59:29.753Z",
+        "source_hash": "14f201d88c642731d11f334bc07226ea639ce0c73ccfaf4a566f2dae60539f57"
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASSUMPTION-a415cb74",
+      "text": "Treat the incoming billing snapshot as supplied by a trusted internal caller for this exercise. Simulate actions locally only. Refund eligibility and confidence thresholds remain open.",
+      "status": "superseded",
+      "source": "SPEC.md constraints and open questions",
+      "recorded_at": "2026-12-31T06:02:09.328Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "ASSUMPTION-d4a10508"
+    },
+    {
+      "id": "ASSUMPTION-d4a10508",
+      "text": "For this exercise the billing snapshot comes from a trusted internal caller. Only simulate actions locally. Refund eligibility and uncertainty handling follow FR-3 and FR-4.",
+      "status": "accepted",
+      "source": "SPEC.md constraints and agreed decisions",
+      "recorded_at": "2026-12-31T12:50:49.608Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "ASSUMPTION-a415cb74"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INVARIANT-a871a5ef",
+      "text": "Private employer materials stay outside Git. Never log ticket content, personal or company identifiers, provider payloads or billing records. Use independent synthetic examples for shareable checks. No upload, sharing or live model call without authorization.",
+      "source": "Confidentiality notice and private kickoff notes",
+      "recorded_at": "2026-12-31T06:01:32.165Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "INVARIANT-19cd3d2f",
+      "text": "Treat text and model output as untrusted. Only deterministic policy may authorize a refund recommendation for a verified payment. Repeated delivery must not create another action.",
+      "source": "Service requirements, Task 1",
+      "recorded_at": "2026-12-31T06:01:32.275Z",
+      "paths": [],
+      "tags": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DECISION-c7251662",
+      "title": "Backend track",
+      "text": "Cover outage handling, storage and diagnostics in the README. Skip mobile UI. Keep the service small enough to explain and modify during pairing.",
+      "status": "accepted",
+      "source": "Private kickoff notes and track options, Task 3",
+      "recorded_at": "2026-12-31T06:01:32.370Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-193e4538",
+      "title": "Stack-neutral workspace",
+      "text": "Do not select a runtime, framework, database, model provider or project dependencies during setup. Connect only Codex through AGENTS.md.",
+      "status": "superseded",
+      "source": "User setup preference, 2026-12-31",
+      "recorded_at": "2026-12-31T06:02:09.229Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-93b77015"
+    },
+    {
+      "id": "DECISION-ee31cad1",
+      "title": "Codex model for development",
+      "text": "Use only GPT-6.3 Astra (gpt-6.3-astra) for Codex work on this project. Keep the service provider decision separate. External evaluation calls still require authorization.",
+      "status": "superseded",
+      "source": "User instruction, 2026-12-31",
+      "recorded_at": "2026-12-31T06:41:33.493Z",
+      "paths": [
+        "AGENTS.md",
+        "SPEC.md"
+      ],
+      "tags": [],
+      "superseded_by": "DECISION-892b5a59"
+    },
+    {
+      "id": "DECISION-892b5a59",
+      "title": "Workspace guidance and verification",
+      "text": "Keep project instructions independent of model version. Define observable outcomes, compare prompt changes under like conditions, and distinguish replay evidence from live observations. Changing the guidance grants no live-call permission.",
+      "status": "superseded",
+      "source": "User clarification on workspace instructions, 2026-12-31",
+      "recorded_at": "2026-12-31T07:01:37.090Z",
+      "paths": [
+        "AGENTS.md",
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-ee31cad1",
+      "superseded_by": "DECISION-a2726942"
+    },
+    {
+      "id": "DECISION-a2726942",
+      "title": "Assignment scope",
+      "text": "Keep assignment deliverables and acceptance checks in SPEC.md. Keep project-specific operating boundaries in AGENTS.md. Report replay and live evidence separately.",
+      "status": "accepted",
+      "source": "User request to simplify workspace guidance, 2026-12-31",
+      "recorded_at": "2026-12-31T07:08:18.380Z",
+      "paths": [
+        "AGENTS.md",
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-892b5a59"
+    },
+    {
+      "id": "DECISION-159c8128",
+      "title": "24-hour automatic refund window",
+      "text": "Samyak chose 24 hours. Measure elapsed time from a successful renewal to ticket receipt. Interpret the window as inclusive from zero through 24 hours, with out-of-window requests sent to review. Usage and other eligibility rules remain open.",
+      "status": "accepted",
+      "source": "Samyak, refund window discussion and SPEC.md",
+      "recorded_at": "2026-12-31T07:46:34.073Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-cf7d5ef2",
+      "title": "Usage limit for automatic refunds",
+      "text": "Samyak chose fewer than three app opens since renewal. Counts of zero through two satisfy the usage check. Route three or more to human review under the discussed policy. Passing this check alone cannot authorize a refund.",
+      "status": "accepted",
+      "source": "Samyak, usage limit discussion",
+      "recorded_at": "2026-12-31T07:50:03.042Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-b8dd6809",
+      "title": "Single renewal and duplicate refund protection",
+      "text": "Consider exactly one clearly targeted successful renewal within the 24-hour window, subject to the other checks. Escalate multiple candidates, multi-charge disputes and conflicting or unclear evidence. Prevent duplicate simulated refunds independently by ticket ID and purchase ID, including concurrent requests.",
+      "status": "accepted",
+      "source": "Samyak, multiple charges discussion",
+      "recorded_at": "2026-12-31T07:54:42.693Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-183f8cca",
+      "title": "Ticket categories and severity",
+      "text": "Use the seven categories in FR-2 and low, medium or high severity. Choose the highest-risk primary intent and acknowledge secondary requests. Track suspected prompt injection separately. Server-side rules raise severity for known risks regardless of model confidence. Tone alone does not raise severity.",
+      "status": "accepted",
+      "source": "Samyak, categories and severity discussion",
+      "recorded_at": "2026-12-31T08:01:37.847Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-793f3a24",
+      "title": "Explicit uncertainty and offline evaluation",
+      "text": "Use explicit abstention and mandatory human-review rules. Return numeric confidence without a cutoff. Review blocks automatic refunds. Monitor automatic refund precision with audit counts and measure escalation recall against independent labels. Separate replay and live evidence. Decision costs remain open.",
+      "status": "superseded",
+      "source": "Samyak, confidence and escalation discussion",
+      "recorded_at": "2026-12-31T08:22:52.765Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "superseded_by": "DECISION-75c20b9c"
+    },
+    {
+      "id": "DECISION-b5c1b35e",
+      "title": "Offline decision cost assumptions",
+      "text": "Use configurable offline INR costs. Correct automatic decisions cost zero. Count a review at 20, an incorrect refund at the amount wrongly refunded, a missed eligible refund at 100 and a missed high-risk escalation at 500. Report total and average with counts. These assumptions do not override runtime policy. The draft uses the higher of overlapping missed-outcome penalties.",
+      "status": "accepted",
+      "source": "Samyak, cost model discussion",
+      "recorded_at": "2026-12-31T11:26:46.344Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-93b77015",
+      "title": "Python service and evaluation stack",
+      "text": "Samyak chose Python 3.13, FastAPI, Pydantic v2, SQLite via sqlite3, standard logging, environment configuration, pytest, Python evaluation scripts and uv with a lockfile. Use a direct SDK or HTTP call. Model selection remains open. Keep Codex as the only connected repository agent.",
+      "status": "accepted",
+      "source": "Samyak, technology stack discussion",
+      "recorded_at": "2026-12-31T11:30:40.490Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-193e4538"
+    },
+    {
+      "id": "DECISION-a723f811",
+      "title": "Claude proposals and policy-aware replies",
+      "text": "Use Claude Sonnet 5.6 via the Anthropic Python SDK for explicit live inference. Request policy-independent intent and acknowledgement. Apply financial rules locally and compose the final localized response after duplicate and policy checks. No live call authorized by design selection.",
+      "status": "accepted",
+      "source": "Samyak, provider and replay refinements",
+      "recorded_at": "2026-12-31T11:49:10.665Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-e18149a9",
+      "title": "Versioned replay and evaluation isolation",
+      "text": "Default to keyless replay of intermediate proposals matched by model, prompt, schema and actual input fingerprint. Policy-only changes reuse proposals. Never call out on a miss. Each evaluation has a fresh database shared across all requests in the run. Preserve original committed responses for identical operational retries.",
+      "status": "accepted",
+      "source": "Samyak, provider and replay refinements",
+      "recorded_at": "2026-12-31T11:49:10.759Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-dbc07ae8",
+      "title": "Defer duplicate inference prevention",
+      "text": "Keep inference outside the SQLite write transaction to avoid blocking other writes. Concurrent identical requests may incur multiple model calls. Recheck before committing and return the same persisted decision. Preserve at-most-once simulated refunds per ticket and purchase. Revisit in-flight deduplication later.",
+      "status": "accepted",
+      "source": "Samyak, concurrent inference trade-off discussion",
+      "recorded_at": "2026-12-31T11:56:54.010Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-5fa63f77",
+      "title": "Atomic SQLite commit and refund identity",
+      "text": "Use an atomic final commit for the decision and optional simulated refund. The refund_id primary key identifies the action. Separate unique constraints on ticket_id and purchase_id prevent duplicates. Infer before the write transaction, recheck inside it and recover identical retries from the durable decision.",
+      "status": "accepted",
+      "source": "Samyak, atomic commit and refund_id decision",
+      "recorded_at": "2026-12-31T12:04:02.894Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-e4bfd442",
+      "title": "Cancellation clarification and invoice self-service",
+      "text": "Allow automatic clarification when cancellation intent is recognized and only the target is missing. This leaves the case open without changing the subscription. Assume in-app GST invoice download and automate ordinary instructions. Retain mandatory risk overrides.",
+      "status": "accepted",
+      "source": "Samyak, escalation review",
+      "recorded_at": "2026-12-31T12:39:35.669Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-75c20b9c",
+      "title": "Independent refund and human routing decisions",
+      "text": "Evaluate refund eligibility and human escalation independently. High severity requires review. A separate AutoPay investigation permits an otherwise eligible refund. Fraud, disputed original consent, ambiguous payments, unsafe model output and failed policy checks still block refunds. Use explicit uncertainty without a numeric confidence cutoff. Automate first-line crash troubleshooting and escalate persistent failures. Measure refund precision and escalation recall separately against audited labels, including cases requiring both. Separate replay from live results.",
+      "status": "superseded",
+      "source": "Samyak, independent refund and escalation decision",
+      "recorded_at": "2026-12-31T12:43:01.019Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-793f3a24",
+      "superseded_by": "DECISION-d1079a7c"
+    },
+    {
+      "id": "DECISION-d1079a7c",
+      "title": "Independent refund and human routing decisions",
+      "text": "Assess refund eligibility and human escalation separately. High severity requires review. Approve eligible reversal requests while escalating disputed renewal consent or an AutoPay issue separately. Disputed renewal consent after a recognized trial alone does not establish fraud. Suspected fraud, third-party claims, unclear payments, compromised accounts, unsafe model output and failed policy checks block refunds. Use explicit uncertainty without a numeric cutoff. Automate first-line crash guidance and escalate persistent failures. Measure refund precision and escalation recall separately against audited labels, including dual outcomes. Separate replay from live results.",
+      "status": "accepted",
+      "source": "Samyak, renewal consent decision",
+      "recorded_at": "2026-12-31T12:50:49.511Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-75c20b9c"
+    },
+    {
+      "id": "DECISION-e2066ff9",
+      "title": "Implementation and review responsibilities",
+      "text": "Codex owns implementation, tests, evaluation tooling and docs. Samyak reviews dashboard evidence and steers. State actual authorship and explicitly acknowledge the absence of a manually coded contribution. Never invent a hand-written part or personal case verdict.",
+      "status": "accepted",
+      "source": "Samyak, evaluation and planning handoff",
+      "recorded_at": "2026-12-31T12:59:03.957Z",
+      "paths": [
+        "SPEC.md",
+        "README.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-1472550e",
+      "title": "Separate evaluation evidence and human judgments",
+      "text": "Use the agreed evaluation strategy in SPEC.md. Score fixed private references after inference. Separate primary and alternative matches, refund and escalation outcomes, live observations, replay and synthetic checks. Include the five-point reply review and cost breakdown. Label unaudited results. Compare policies only if time permits.",
+      "status": "accepted",
+      "source": "Samyak, evaluation strategy acceptance",
+      "recorded_at": "2026-12-31T12:59:04.064Z",
+      "paths": [
+        "SPEC.md",
+        "evaluate.py"
+      ],
+      "tags": []
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "KNOWLEDGE-3cb80530",
+      "title": "Input contract",
+      "text": "The private fixture contains 12 distinct tickets. POST accepts one element of tickets. Purchase type and payment status are separate fields. Renewal alone does not prove payment. The supplied data includes empty history and both failed and initiated purchases.",
+      "source": "Local fixture schema review",
+      "tags": [],
+      "recorded_at": "2026-12-31T06:01:32.068Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-458484e1",
+      "title": "Evidence required",
+      "text": "Keep an honest private AI usage journal while working. Record actual prompts, corrections and manual work. The final README needs clean run steps, observed case decisions and personal judgments, ambiguity, both injection outputs, one metric, backend design and AI use. Preserve incremental Git history.",
+      "source": "Assignment tasks 2 through 4 and submission instructions",
+      "tags": [],
+      "recorded_at": "2026-12-31T06:01:32.475Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-4eb96c9a",
+      "title": "Reference label provenance",
+      "text": "Samyak delegated preliminary annotations to Codex. The 12 private expected_results.json entries were generated before live inference. They are AI-authored expectations for offline comparison only. Keep separate from replay proposals, observed results, and personal agreement or disagreement. No human audit has occurred.",
+      "source": "Samyak, pre-inference annotation request",
+      "tags": [],
+      "recorded_at": "2026-12-31T12:09:49.594Z",
+      "paths": [
+        "SPEC.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-7de02c55",
+      "title": "P1 offline verification",
+      "text": "Fresh temporary Python 3.13 environment synced from the locked uv cache offline with no API credentials. Network-blocked synthetic example returned synthetic refund_request. All 50 tests passed offline. Private local schema-only validation accepted 12/12 inputs. No model inference or case decisions.",
+      "source": "P1 local verification, fixtures/README.md",
+      "tags": [],
+      "recorded_at": "2026-12-31T13:07:09.048Z",
+      "paths": [
+        "fixtures",
+        "app/replay.py"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SPEC-1",
+      "outcome": "Produce an approved, implementation-ready product specification",
+      "state": "done",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "SPEC.md"
+      ],
+      "dependencies": [],
+      "requirements": [],
+      "gates": [
+        {
+          "id": "independent-review",
+          "command": "",
+          "mandatory": true,
+          "status": "pass",
+          "evidence": {
+            "human": "Samyak",
+            "reason": "Samyak accepted the proposed evaluation strategy, assigned all implementation to Codex with dashboard steering, and requested the updated specification move to the implementation plan. This covers planning only.",
+            "source_hash": "c39dbe1cc110e4430e128b831126426c013282c1985e08ba3b1b108f1a0551cc",
+            "observed_at": "2026-12-31T12:59:29.753Z"
+          },
+          "kind": "review"
+        }
+      ],
+      "next_action": "Interview the human, record durable context, and replace every placeholder in SPEC.md.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T06:00:48.214Z",
+      "updated_at": "2026-12-31T12:59:29.753Z"
+    },
+    {
+      "id": "P1",
+      "outcome": "Validate tickets and replay model proposals offline on Python 3.13 (35 min)",
+      "state": "done",
+      "risk": "low",
+      "owner": "Codex",
+      "scope": [
+        "pyproject.toml",
+        "uv.lock",
+        ".gitignore",
+        "app/__init__.py",
+        "app/schemas.py",
+        "app/replay.py",
+        "fixtures",
+        "tests/test_contracts.py",
+        "tests/test_replay.py"
+      ],
+      "dependencies": [],
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-5",
+        "NFR-2",
+        "AC-1",
+        "AC-2",
+        "AC-7"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "p1-check",
+          "actor": "Local evaluator",
+          "scope": "Validate tickets and replay model proposals offline on Python 3.13",
+          "environment": "local-synthetic",
+          "duration": "one valid request and one incompatible replay",
+          "observable": "A clean locked install validates a single ticket and a synthetic proposal. Invalid inputs, batch wrappers and model-supplied money fields fail. Changed model input, prompt, model or schema gives a miss without network access.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q tests/test_contracts.py tests/test_replay.py",
+          "mandatory": true,
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P1-verify-30296433-74ff-456e-b5d8-c063ba365d55.json",
+            "hash": "de70c3abd4449729b4940348f542670c9486ec90a79d71a2c264068727d8a048",
+            "source_hash": "dcf28583c1f1e57f972454996ca1555f135bc10510be0231295888c6c73b8448",
+            "config_hash": "31bb5b99ce08be515f6cee0b8be0c825d9d30d27680fbeb913ddfaad68bc25c8",
+            "observed_at": "2026-12-31T13:07:14.538Z"
+          }
+        }
+      ],
+      "next_action": "Lock FastAPI, Pydantic v2, the Anthropic SDK and test tools with uv. Define distinct ticket, proposal and response schemas. Use synthetic fixtures, exact versioned keys and explicit replay misses. Never commit private recordings or labels.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T13:00:19.053Z",
+      "updated_at": "2026-12-31T13:07:28.535Z",
+      "base_manifest": {
+        ".gitignore": "132e297212230f48c1ecd36752044b33e18b530b1677ff2c78a3d91236f56d54",
+        "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
+        "SPEC.md": "7ee6f416fd42fb6aa54a84411d83399759ae600fc076a0aff755a24fa6ac1656"
+      }
+    },
+    {
+      "id": "P2",
+      "outcome": "Decide refunds and escalation independently and draft consistent replies (45 min)",
+      "state": "active",
+      "risk": "medium",
+      "owner": "Codex",
+      "scope": [
+        "app/policy.py",
+        "app/replies.py",
+        "app/schemas.py",
+        "tests/test_policy.py",
+        "tests/test_replies.py"
+      ],
+      "dependencies": [
+        "P1"
+      ],
+      "requirements": [
+        "FR-2",
+        "FR-3",
+        "FR-4",
+        "AC-2",
+        "AC-3",
+        "AC-5",
+        "AC-9"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "p2-check",
+          "actor": "Support agent",
+          "scope": "Decide refunds and escalation independently and draft consistent replies",
+          "environment": "local-synthetic",
+          "duration": "one parameterized synthetic policy suite",
+          "observable": "Time and usage boundaries, combined approval and escalation, blocked fraud and injection, cancellation clarification, invoice guidance and crash troubleshooting produce consistent English and Hinglish replies.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q tests/test_policy.py tests/test_replies.py tests/test_contracts.py",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T13:00:19.154Z",
+      "updated_at": "2026-12-31T13:00:19.154Z",
+      "base_manifest": {
+        ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
+        "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
+        "SPEC.md": "7ee6f416fd42fb6aa54a84411d83399759ae600fc076a0aff755a24fa6ac1656",
+        "app/__init__.py": "8ecf6b8bf04aa24e8fb8a5929363882e16e865923dba5e80f6c7a85207425df0",
+        "app/replay.py": "f3c74b6677d6f63b8b8174c53256ab7c6c2a1be1f5f3a47a3853bd657650e220",
+        "app/schemas.py": "6d129be6a27d28197bfe2cebbaf5b9f312c0fbfb2abace4730ed7a706909e766",
+        "fixtures/README.md": "285d8eae1cab63a697ff0ee222dac3b993944ac7fe54c655b156c5ef68f246f7",
+        "fixtures/proposals.json": "2f93e6ecb73b865fb814a18fd1f43b3620be771f2ddcae0e0ab712b822e3b0df",
+        "fixtures/ticket.json": "0e0daffe597c2475cb45afdc709c364c7e8da18155214372b65f5b121c0f6023",
+        "pyproject.toml": "c2e8d48d30fc4b3404823e1b0ff90cda0835729c5aab389c859188682e702f59",
+        "tests/test_contracts.py": "fbee03f2c717ae824dabe11d8445bb892b1c9d93502a012b0087e9bba65a1c3f",
+        "tests/test_replay.py": "3a72b458291a4adb246a464a14bc843fca88eec1f0108c066f94070ea848c917",
+        "uv.lock": "b52ec949e5e72da801918f6892fa51325a6652fb18ff490ab150de9bec32a799"
+      }
+    },
+    {
+      "id": "P3",
+      "outcome": "Persist one decision and at most one simulated refund across races and restarts (55 min)",
+      "state": "queued",
+      "risk": "medium",
+      "owner": "Codex",
+      "scope": [
+        "app/storage.py",
+        "app/triage.py",
+        "tests/test_storage.py",
+        "tests/test_recovery.py",
+        "tests/test_triage.py"
+      ],
+      "dependencies": [
+        "P2"
+      ],
+      "requirements": [
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "AC-3",
+        "AC-4",
+        "AC-7",
+        "AC-8",
+        "AC-9"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "p3-check",
+          "actor": "Retrying support client",
+          "scope": "Persist one decision and at most one simulated refund across races and restarts",
+          "environment": "local-synthetic",
+          "duration": "concurrent retries, a forced interruption and a restart",
+          "observable": "Concurrent identical requests return the committed result. A second ticket cannot refund that purchase. Pre-commit failure leaves no partial rows. Lost responses recover the original refund ID. Changed input conflicts and fallback decisions persist.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q tests/test_storage.py tests/test_recovery.py tests/test_triage.py",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Use sqlite3 with foreign keys and independent unique ticket and purchase constraints. Fingerprint the validated request, keep inference outside the write transaction, recheck before committing the response and optional action. Exercise lost responses, unavailable storage and uncertain commits.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T13:00:19.251Z",
+      "updated_at": "2026-12-31T13:00:19.251Z"
+    },
+    {
+      "id": "P4",
+      "outcome": "Serve POST /triage with default replay, opt-in Claude and sanitized failures (45 min)",
+      "state": "queued",
+      "risk": "medium",
+      "owner": "Codex",
+      "scope": [
+        "app/main.py",
+        "app/model.py",
+        "app/triage.py",
+        "app/replay.py",
+        "app/schemas.py",
+        "app/logging_config.py",
+        "tests/test_api.py",
+        "tests/test_model.py",
+        "tests/test_privacy.py",
+        "fixtures"
+      ],
+      "dependencies": [
+        "P3"
+      ],
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "NFR-1",
+        "NFR-2",
+        "AC-1",
+        "AC-2",
+        "AC-4",
+        "AC-5",
+        "AC-8"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "p4-check",
+          "actor": "HTTP caller",
+          "scope": "Serve POST /triage with default replay, opt-in Claude and sanitized failures",
+          "environment": "local-synthetic",
+          "duration": "one local HTTP suite with provider failure injection",
+          "observable": "The keyless endpoint returns validated JSON. Malformed proposals, injection, timeout and replay misses fail safely. Identifying markers and raw exceptions never appear in captured logs or validation errors. No live API traffic.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q tests/test_api.py tests/test_model.py tests/test_privacy.py tests/test_triage.py",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Wire FastAPI and Claude Sonnet 5.6. Bound retries and timeouts. Sanitize outbound input, logs and errors. Inject a fake transport for all provider tests. Keep silent live fallback impossible. Test 4xx, 409 and 503 paths.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T13:00:19.348Z",
+      "updated_at": "2026-12-31T13:00:19.349Z"
+    },
+    {
+      "id": "P5",
+      "outcome": "Evaluate isolated runs and prepare the 12-case evidence for review (45 min)",
+      "state": "queued",
+      "risk": "medium",
+      "owner": "Codex",
+      "scope": [
+        "evaluate.py",
+        "tests/test_evaluate.py",
+        "fixtures"
+      ],
+      "dependencies": [
+        "P4"
+      ],
+      "requirements": [
+        "FR-5",
+        "FR-6",
+        "NFR-1",
+        "NFR-2",
+        "AC-1",
+        "AC-6",
+        "AC-7",
+        "AC-9"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "p5-check",
+          "actor": "Evaluator",
+          "scope": "Evaluate isolated runs and prepare the 12-case evidence for review",
+          "environment": "local-synthetic",
+          "duration": "two policy runs on one frozen synthetic input set",
+          "observable": "Each run uses a fresh database, preserves within-run idempotency and changes decisions without new inference. Counts separate exact and alternative labels, dual outcomes, unknown denominators and missing evidence. Cost checks include INR 289 and a single referral charge for dual outcomes.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Build private local-file evaluation and post-inference scoring. Verify with synthetic data first. Run the 12 cases privately using available recordings or separately authorized sanitized inference. Label missing evidence explicitly. Keep references out of inference, attribute ratings and separate live, replay and synthetic evidence. Compare three policies only if time permits.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T13:00:19.446Z",
+      "updated_at": "2026-12-31T13:00:19.446Z"
+    },
+    {
+      "id": "P6",
+      "outcome": "Verify the clean-machine run and document results, outage design and authorship (60 min)",
+      "state": "queued",
+      "risk": "low",
+      "owner": "Codex",
+      "scope": [
+        "README.md",
+        "tests/test_clean_run.py"
+      ],
+      "dependencies": [
+        "P5"
+      ],
+      "requirements": [
+        "FR-1",
+        "FR-5",
+        "FR-6",
+        "NFR-1",
+        "NFR-2",
+        "NFR-3",
+        "AC-1",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "p6-check",
+          "actor": "Reviewer on a clean machine",
+          "scope": "Verify the clean-machine run and document results, outage design and authorship",
+          "environment": "local-synthetic",
+          "duration": "one clean installation and keyless smoke run plus full tests",
+          "observable": "The documented example starts the service, exercises POST and isolated synthetic evaluation without credentials. The full suite passes. Check README claims against private observations and flag missing verdicts or results before release.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Use 45 min for the 50 requests/sec outage design and 15 min for disclosure. Include exact clean setup, all 12 case rows, both attack outputs, coverage and caveats, personal verdicts only as supplied, operational precision, schema and a diagnostic aid. Document real AI use and no hand-coded contribution. Verify a fresh offline run and review for leakage. Do not publish.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-31T13:00:19.545Z",
+      "updated_at": "2026-12-31T13:00:19.545Z"
+    }
+  ],
+  "learning_proposals": [],
+  "cleanup_proposals": [],
+  "controls": [],
+  "attempts": [
+    {
+      "id": "30296433-74ff-456e-b5d8-c063ba365d55",
+      "task": "P1",
+      "kind": "gate",
+      "command": "uv run --locked python -m pytest -q tests/test_contracts.py tests/test_replay.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 28294,
+      "child_pid": 28340,
+      "started_at": "2026-12-31T13:07:14.216Z",
+      "status": "passed",
+      "before_hash": "dcf28583c1f1e57f972454996ca1555f135bc10510be0231295888c6c73b8448",
+      "config_hash": "31bb5b99ce08be515f6cee0b8be0c825d9d30d27680fbeb913ddfaad68bc25c8",
+      "environment": {
+        "node": "v26.0.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T13:07:14.538Z"
+    }
+  ],
+  "authorizations": [],
+  "experiments": [],
+  "incidents": [],
+  "discovery": null,
+  "checkpoint": {
+    "at": "2026-12-31T13:09:28.435Z",
+    "revision": {
+      "commit": "f20911b5573b8552627a4ba3a3fb8e5127e33a9f",
+      "dirty": true,
+      "source_hash": "dcf28583c1f1e57f972454996ca1555f135bc10510be0231295888c6c73b8448"
+    },
+    "active_task": "P2",
+    "next_action": "Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned."
+  },
+  "legacy": null
+}

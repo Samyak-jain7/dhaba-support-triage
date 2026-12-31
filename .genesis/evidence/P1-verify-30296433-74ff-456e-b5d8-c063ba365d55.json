@@ -1,0 +1,30 @@
+{
+  "task": "P1",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "30296433-74ff-456e-b5d8-c063ba365d55",
+  "command": "uv run --locked python -m pytest -q tests/test_contracts.py tests/test_replay.py",
+  "started_at": "2026-12-31T13:07:14.216Z",
+  "observed_at": "2026-12-31T13:07:14.538Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "..................................................                       [100%]\n50 passed in 0.07s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "85e6a131a8e187bba455f72c46de709d25833a8a",
+    "dirty": true
+  },
+  "source_hash": "dcf28583c1f1e57f972454996ca1555f135bc10510be0231295888c6c73b8448",
+  "before_hash": "dcf28583c1f1e57f972454996ca1555f135bc10510be0231295888c6c73b8448",
+  "config_hash": "31bb5b99ce08be515f6cee0b8be0c825d9d30d27680fbeb913ddfaad68bc25c8",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "de70c3abd4449729b4940348f542670c9486ec90a79d71a2c264068727d8a048"
+}
