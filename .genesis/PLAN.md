@@ -46,7 +46,7 @@
 - requirements: FR-5, FR-6, NFR-1, NFR-2, AC-1, AC-6, AC-7, AC-9
 - scope: evaluate.py, tests/test_evaluate.py, fixtures
 - gates: verify: uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py, independent-review: pending
-- next: Build private local-file evaluation and post-inference scoring. Verify with synthetic data first. Run the 12 cases privately using available recordings or separately authorized sanitized inference. Label missing evidence explicitly. Keep references out of inference, attribute ratings and separate live, replay and synthetic evidence. Compare three policies only if time permits.
+- next: 12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next.
 
 ### P6 — Verify the clean-machine run and document results, outage design and authorship (60 min)
 

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2026-12-31T13:49:02.325Z"
+    "updated_at": "2026-12-31T13:52:36.547Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "P5",
     "blocker": null,
-    "next_action": "Build private local-file evaluation and post-inference scoring. Verify with synthetic data first. Run the 12 cases privately using available recordings or separately authorized sanitized inference. Label missing evidence explicitly. Keep references out of inference, attribute ratings and separate live, replay and synthetic evidence. Compare three policies only if time permits."
+    "next_action": "12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next."
   },
   "commands": {},
   "workflow": {
@@ -519,6 +519,17 @@
         "app/model.py",
         "app/main.py"
       ]
+    },
+    {
+      "id": "KNOWLEDGE-2a299cd0",
+      "title": "P5 authorized live evaluation",
+      "text": "Claude Sonnet 5.6 returned 12 valid proposals for 12 separately reviewed paraphrases at a96ddb3. Only sanitized subject and body went to Anthropic. Local policy used the original tickets. SDK usage on successful replies was 15106 input and 1952 output tokens. No API responses or labels are committed.",
+      "source": "Samyak-authorized P5 synthetic-first then live run",
+      "tags": [],
+      "recorded_at": "2026-12-31T13:52:36.388Z",
+      "paths": [
+        "evaluate.py"
+      ]
     }
   ],
   "tasks": [
@@ -978,13 +989,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Build private local-file evaluation and post-inference scoring. Verify with synthetic data first. Run the 12 cases privately using available recordings or separately authorized sanitized inference. Label missing evidence explicitly. Keep references out of inference, attribute ratings and separate live, replay and synthetic evidence. Compare three policies only if time permits.",
+      "next_action": "12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.446Z",
-      "updated_at": "2026-12-31T13:00:19.446Z",
+      "updated_at": "2026-12-31T13:52:24.059Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -1232,14 +1243,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T13:49:02.306Z",
+    "at": "2026-12-31T13:52:36.528Z",
     "revision": {
-      "commit": "d23e14a32252d15288977a7393bd1adc427d437c",
+      "commit": "a96ddb3a4e0110c535c2c40983e256c93388cf2b",
       "dirty": true,
-      "source_hash": "fd59b082801bcdb7c27346f9bdc35fb47b1c74fe69fe4766def16ea8255e1723"
+      "source_hash": "bba7ab4837ce236081d09fff874962f24d691a372da4aa6e63bbead89dc7f0d6"
     },
     "active_task": "P5",
-    "next_action": "Build private local-file evaluation and post-inference scoring. Verify with synthetic data first. Run the 12 cases privately using available recordings or separately authorized sanitized inference. Label missing evidence explicitly. Keep references out of inference, attribute ratings and separate live, replay and synthetic evidence. Compare three policies only if time permits."
+    "next_action": "12/12 live Claude proposals captured privately. 15,106 input and 1,952 output tokens. Comparing fixed references and replaying three policies offline next."
   },
   "legacy": null
 }
