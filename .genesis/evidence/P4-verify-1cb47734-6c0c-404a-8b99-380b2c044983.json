@@ -1,0 +1,30 @@
+{
+  "task": "P4",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "1cb47734-6c0c-404a-8b99-380b2c044983",
+  "command": "uv run --locked python -m pytest -q tests/test_api.py tests/test_model.py tests/test_privacy.py tests/test_triage.py",
+  "started_at": "2026-12-31T13:39:36.918Z",
+  "observed_at": "2026-12-31T13:39:37.626Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "....................................................                     [100%]\n52 passed in 0.42s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "af88f708cdb32e89fd0edd6bbd83e00a91914ea7",
+    "dirty": true
+  },
+  "source_hash": "cd73a92412886c5c9c897fb0af6cbf2c608b293001fa93d44fea2f7cca1285dc",
+  "before_hash": "cd73a92412886c5c9c897fb0af6cbf2c608b293001fa93d44fea2f7cca1285dc",
+  "config_hash": "42ed6d994dd8bcb089b88dc691a4d455920430f66f3af303aa93d430416d41c3",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "779fdba1081546ee1f5df3c40fd72096256c99a2184d1d644ce06e8cd30958a3"
+}

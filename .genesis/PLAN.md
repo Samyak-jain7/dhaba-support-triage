@@ -38,7 +38,7 @@
 - requirements: FR-1, FR-2, FR-3, FR-4, FR-5, NFR-1, NFR-2, AC-1, AC-2, AC-4, AC-5, AC-8
 - scope: app/main.py, app/model.py, app/triage.py, app/replay.py, app/schemas.py, app/logging_config.py, tests/test_api.py, tests/test_model.py, tests/test_privacy.py, fixtures
 - gates: verify: uv run --locked python -m pytest -q tests/test_api.py tests/test_model.py tests/test_privacy.py tests/test_triage.py, independent-review: pending
-- next: Wire FastAPI and Claude Sonnet 5.6. Bound retries and timeouts. Sanitize outbound input, logs and errors. Inject a fake transport for all provider tests. Keep silent live fallback impossible. Test 4xx, 409 and 503 paths.
+- next: Independent P4 review pending. Final offline suite 173/173, P4 gate 53/53. Live Sonnet 5.6 via ant OAuth passed on one reviewed synthetic example and stored retry. No private tickets sent. Check privacy, fallback and HTTP tests before P5.
 
 ### P5 — Evaluate isolated runs and prepare the 12-case evidence for review (45 min)
 
