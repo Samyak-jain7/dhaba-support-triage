@@ -68,8 +68,9 @@ def test_unavailable_storage_returns_sanitized_error(tmp_path):
     assert response.json() == {"detail": "Decision storage unavailable"}
 
 
-def test_miss_never_calls_live_provider(tmp_path):
-    api = create_app(database=tmp_path / "demo.db")
+@pytest.mark.parametrize("recordings", [None, FIXTURES / "proposals.json"])
+def test_miss_never_calls_live_provider(tmp_path, recordings):
+    api = create_app(database=tmp_path / "demo.db", recordings=recordings)
     response = post(api, TICKET | {"subject": "New question"})
     assert response.headers["X-Inference"] == "replay_miss"
     assert response.json()["needs_human"] and response.json()["refund"]["amount_inr"] == 0

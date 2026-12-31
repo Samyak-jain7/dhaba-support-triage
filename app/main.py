@@ -79,6 +79,9 @@ def create_app(
                 request.state.inference = "replay_miss"
                 raise
             except model.ModelUnavailable:
+                if mode == "replay":
+                    request.state.inference = "replay_miss"
+                    raise ReplayMiss("No matching reviewed input") from None
                 request.state.inference = "unavailable"
                 raise
             except TimeoutError:
