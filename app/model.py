@@ -34,6 +34,10 @@ or "Aapki baat samajh aayi." respectively. Never quote identifiers or promise ac
 class ModelUnavailable(Exception):
     """Only a fixed internal reason, never provider text, reaches the coordinator."""
 
+    def __init__(self, reason: str):
+        allowed = {"unreviewed_input", "unsafe_input", "invalid_proposal", "incomplete_output"}
+        super().__init__(reason if reason in allowed else "provider_unavailable")
+
 
 def replay_key(message: ModelInput, model: str) -> ReplayKey:
     return ReplayKey.for_input(
@@ -80,7 +84,9 @@ def claude(message: ModelInput) -> ModelProposal:
     """Use SDK credential discovery (including ant login) and one bounded retry."""
     try:
         with anthropic.Anthropic(
-            base_url="https://api.anthropic.com", max_retries=0, timeout=TIMEOUT_SECONDS
+            base_url="https://api.anthropic.com", max_retries=0, timeout=TIMEOUT_SECONDS,
+            # Validate the HTTP envelope before the SDK iterates its content blocks.
+            _strict_response_validation=True,
         ) as client:
             try:
                 return _request(client, message)

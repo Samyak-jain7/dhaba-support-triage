@@ -3,6 +3,7 @@
 import os
 from functools import cache
 from pathlib import Path
+from time import monotonic
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
@@ -10,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from . import model
+from .logging_config import configure_logging, log_request
 from .replay import ReplayMiss, replay
 from .schemas import ModelInput, ModelProposal, Ticket, TriageResponse
 from .storage import RunInfo, StorageUnavailable, Store, TicketConflict
@@ -27,6 +29,7 @@ def create_app(
 ) -> FastAPI:
     if mode not in {"live", "replay"}:
         raise ValueError("MODEL_MODE must be replay or live")
+    configure_logging()
     synthetic = mode == "replay" and recordings is None
     version = "synthetic-v1" if synthetic else model.MODEL
     run = RunInfo("synthetic" if synthetic else mode, version, model.PROMPT_VERSION, "policy-v1")
@@ -43,6 +46,7 @@ def create_app(
     @api.middleware("http")
     async def request_context(request: Request, call_next):
         ref = uuid4().hex
+        start = monotonic()
         request.state.inference = "none"
         try:
             response = await call_next(request)
@@ -52,6 +56,7 @@ def create_app(
         response.headers["X-Request-ID"] = ref
         response.headers["X-Triage-Mode"] = mode
         response.headers["X-Inference"] = request.state.inference
+        log_request(ref, response.status_code, mode, request.state.inference, start)
         return response
 
     @api.post("/triage", response_model=TriageResponse)

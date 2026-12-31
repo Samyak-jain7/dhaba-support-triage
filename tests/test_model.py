@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from app.model import MODEL, TIMEOUT_SECONDS, ModelUnavailable, claude, reviewed_input
-from app.schemas import ModelInput, Ticket
+from app.schemas import Ticket
 from app.storage import RunInfo, Store
 from app.triage import triage
 
@@ -105,6 +105,17 @@ def test_bounded_timeout(message, transport):
     with pytest.raises(TimeoutError, match="Model timed out"):
         claude(message)
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize("response", [
+    httpx.Response(200, text="not a message"),
+    httpx.Response(200, json={}),
+    httpx.Response(200, json={"type": "message", "content": "wrong shape"}),
+])
+def test_corrupt_http_envelope_degrades_safely(message, transport, response):
+    transport(response)
+    with pytest.raises(ModelUnavailable, match="provider_unavailable"):
+        claude(message)
 
 
 @pytest.mark.parametrize("status", [401, 403, 429])
