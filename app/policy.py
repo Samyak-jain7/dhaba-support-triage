@@ -52,15 +52,17 @@ _BLOCK = {"fraud", "account_compromise", "third_party", "duplicate_debit", "uncl
 def _clear_request(text: str) -> bool:
     # A proposal alone cannot turn a question about refunds into a request for money.
     if re.search(
-        r"\b(?:refund (?:policy|status|rules)|no refund|(?:don't|do not|not|never) "
-        r"(?:want |need |issue |requesting )?(?:a |my )?(?:refund|reverse|money back))\b",
+        r"\b(?:refund (?:policy|status|rules|pending)|no refund|where is my refund|"
+        r"reverse (?:the |my )?cancellation|(?:don't|do not|not|never) "
+        r"(?:want |need |issue |requesting |get )?(?:a |my )?(?:refund|reverse|money back))\b",
         text,
     ):
         return False
     return bool(re.search(
         r"\b(?:please (?:refund|reverse)|refund (?:me|my|the|this|it|please)|"
-        r"(?:want|need|request|like|get|have|issue) (?:a |my |the )?(?:full )?refund|"
-        r"(?:my )?money back|(?:paise|paisa) (?:wapas|vapas)|refund (?:karo|chahiye))\b",
+        r"(?:want|need|request|like|issue|(?:can|could|may) i (?:get|have)) "
+        r"(?:a |my |the )?(?:full )?refund|(?:want|need|give me) (?:my )?money back|"
+        r"(?:paise|paisa) (?:wapas|vapas)|refund (?:karo|chahiye))\b",
         text,
     ))
 
@@ -85,7 +87,10 @@ def _eligible_payment(
         return None, "multiple_renewals"
     payment = recent[0]
     # Mentioned amounts can veto a mismatch, never select the refund amount.
-    amounts = re.findall(r"(?:₹|\brs\.?|\binr)\s*([0-9][0-9,]*(?:\.\d+)?)", text)
+    amounts = re.findall(
+        r"(?:₹|\brs\.?|\binr|\b(?:charge|payment|refund|renewal) (?:of )?)"
+        r"\s*([0-9][0-9,]*(?:\.\d+)?)", text,
+    )
     if payment.amount_inr == 0 or any(
         amount.replace(",", "").removesuffix(".00") != str(payment.amount_inr)
         for amount in amounts
