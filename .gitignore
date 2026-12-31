@@ -1,0 +1,33 @@
+# Confidential employer material: originals live outside this repo.
+Propel_Full_Stack_AI_Engineer_Assignment.pdf
+dhaba_tickets.json
+propel-assignment-private/
+private/
+AI_USAGE_JOURNAL.md
+expected_results.json
+recordings/
+# Genesis regenerates the index and dashboard locally.
+.genesis/index/
+.genesis/dashboard.html
+# Local secrets and runtime files
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+# Other local artifacts
+.DS_Store
+node_modules/
