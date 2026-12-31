@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from pydantic import ValidationError
 
+from .model import ModelUnavailable
 from .policy import Decision, decide
 from .replay import ReplayMiss
 from .schemas import ModelProposal, Ticket, TriageResponse
@@ -29,6 +30,8 @@ def triage(
         proposal = ModelProposal.model_validate(infer())
     except ReplayMiss:
         failure = "replay_miss"
+    except ModelUnavailable as error:
+        failure = str(error)
     except TimeoutError:
         failure = "model_timeout"
     except ValidationError:
