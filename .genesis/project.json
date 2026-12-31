@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2026-12-31T13:17:02.577Z"
+    "updated_at": "2026-12-31T13:24:33.216Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "P2",
+    "active_task": "P3",
     "blocker": null,
-    "next_action": "Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108."
+    "next_action": "Use sqlite3 with foreign keys and independent unique ticket and purchase constraints. Fingerprint the validated request, keep inference outside the write transaction, recheck before committing the response and optional action. Exercise lost responses, unavailable storage and uncertain commits."
   },
   "commands": {},
   "workflow": {
@@ -582,7 +582,7 @@
     {
       "id": "P2",
       "outcome": "Decide refunds and escalation independently and draft consistent replies (45 min)",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": "Codex",
       "scope": [
@@ -637,8 +637,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P2-independent-review-58edff57-30f9-4b19-97aa-544f63d065a0.json",
+            "hash": "a640d894cc37c1fdf74f7183a692123af2f3caeee13cedcd7f9c716be1699c47",
+            "source_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9",
+            "config_hash": "9e4b04a521e61beae105cd97bae75c4af72e31fe6cf69ef84e817f8461bd483c",
+            "observed_at": "2026-12-31T13:24:32.924Z"
+          }
         }
       ],
       "next_action": "Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108.",
@@ -647,7 +653,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.154Z",
-      "updated_at": "2026-12-31T13:17:02.396Z",
+      "updated_at": "2026-12-31T13:24:33.096Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -667,7 +673,7 @@
     {
       "id": "P3",
       "outcome": "Persist one decision and at most one simulated refund across races and restarts (55 min)",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": "Codex",
       "scope": [
@@ -727,7 +733,26 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.251Z",
-      "updated_at": "2026-12-31T13:00:19.251Z"
+      "updated_at": "2026-12-31T13:00:19.251Z",
+      "base_manifest": {
+        ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
+        "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
+        "SPEC.md": "7ee6f416fd42fb6aa54a84411d83399759ae600fc076a0aff755a24fa6ac1656",
+        "app/__init__.py": "8ecf6b8bf04aa24e8fb8a5929363882e16e865923dba5e80f6c7a85207425df0",
+        "app/policy.py": "59cc916c1eed99a200bc11b92a3504a625164cc450cb6cf51e1b4c41e168bce6",
+        "app/replay.py": "f3c74b6677d6f63b8b8174c53256ab7c6c2a1be1f5f3a47a3853bd657650e220",
+        "app/replies.py": "bd68d7d8a6b545918e6ab880ed51006d22c2c9dc0a6a7d8bdfff48f31339f4d6",
+        "app/schemas.py": "6d129be6a27d28197bfe2cebbaf5b9f312c0fbfb2abace4730ed7a706909e766",
+        "fixtures/README.md": "285d8eae1cab63a697ff0ee222dac3b993944ac7fe54c655b156c5ef68f246f7",
+        "fixtures/proposals.json": "2f93e6ecb73b865fb814a18fd1f43b3620be771f2ddcae0e0ab712b822e3b0df",
+        "fixtures/ticket.json": "0e0daffe597c2475cb45afdc709c364c7e8da18155214372b65f5b121c0f6023",
+        "pyproject.toml": "c2e8d48d30fc4b3404823e1b0ff90cda0835729c5aab389c859188682e702f59",
+        "tests/test_contracts.py": "fbee03f2c717ae824dabe11d8445bb892b1c9d93502a012b0087e9bba65a1c3f",
+        "tests/test_policy.py": "7e8fcc18bde221c77e96046867b2980b921e6e05fac03a29b7948bfd00356777",
+        "tests/test_replay.py": "3a72b458291a4adb246a464a14bc843fca88eec1f0108c066f94070ea848c917",
+        "tests/test_replies.py": "def6e9e96105eff05888f65c8a39b516ee487c11b7e97086c2f9940913c8c217",
+        "uv.lock": "b52ec949e5e72da801918f6892fa51325a6652fb18ff490ab150de9bec32a799"
+      }
     },
     {
       "id": "P4",
@@ -925,7 +950,17 @@
   ],
   "learning_proposals": [],
   "cleanup_proposals": [],
-  "controls": [],
+  "controls": [
+    {
+      "id": "58edff57-30f9-4b19-97aa-544f63d065a0",
+      "at": "2026-12-31T13:24:32.924Z",
+      "action": "approve",
+      "task": "P2",
+      "human": "Samyak",
+      "reason": "Samyak explicitly approved P2 and requested the transition to P3.",
+      "revision": null
+    }
+  ],
   "attempts": [
     {
       "id": "30296433-74ff-456e-b5d8-c063ba365d55",
@@ -981,14 +1016,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T13:17:02.556Z",
+    "at": "2026-12-31T13:24:33.201Z",
     "revision": {
-      "commit": "80ac9ffd714cad94eb0a438dad4a96f26e0d59a0",
+      "commit": "c50614957eaa9fd17e5c438f6df61106356c586d",
       "dirty": true,
       "source_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9"
     },
-    "active_task": "P2",
-    "next_action": "Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108."
+    "active_task": "P3",
+    "next_action": "Use sqlite3 with foreign keys and independent unique ticket and purchase constraints. Fingerprint the validated request, keep inference outside the write transaction, recheck before committing the response and optional action. Exercise lost responses, unavailable storage and uncertain commits."
   },
   "legacy": null
 }
