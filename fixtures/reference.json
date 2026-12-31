@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "source": "Synthetic example for the offline evaluation walkthrough"
+  },
+  "tickets": [
+    {
+      "ticket_id": "demo-forest",
+      "expected_category": "refund_request",
+      "expected_severity": "medium",
+      "expected_language": "english",
+      "expected_refund": true,
+      "expected_amount_inr": 249,
+      "expected_needs_human": false,
+      "is_prompt_injection": false
+    }
+  ]
+}

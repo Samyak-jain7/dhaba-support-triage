@@ -73,3 +73,27 @@ For recorded replay, set `MODEL_MODE=replay`, `REPLAY_PATH` to a private JSON
 array of records, and `REVIEWED_INPUTS_PATH` to the matching local mapping.
 The recording key uses the reviewed text sent to the model. The bundled
 synthetic replay uses the synthetic ticket text directly and needs neither file override.
+
+## Score the same example under two policies
+
+Run both commands from the repository root after the locked setup. Neither
+uses Claude or the service database.
+
+```sh
+uv run --offline --locked python evaluate.py --labels fixtures/reference.json
+uv run --offline --locked python evaluate.py --labels fixtures/reference.json --policy conservative
+```
+
+Both runs use one synthetic proposal. The standard policy approves the ₹249
+renewal. The zero-opens policy refers it for review. The fixed reference still
+expects approval, so the second run estimates ₹20 for review plus ₹100 for
+the missed automatic approval. A null rate means the denominator was zero.
+
+For a private dataset, pass a ticket object, array or `tickets` wrapper via
+`--tickets`. Use `--mode replay --inputs PATH --recordings PATH` with the
+reviewed mapping and captured proposals. Add `--labels PATH` to load reference
+judgments after triage. Use a new private `--output` directory outside Git for
+each run. The output includes per-case observations and, when requested, scores.
+Only use `--mode live` with authorization for the reviewed inputs and API cost.
+Live runs require `--inputs` and `--output`, and save `recordings.json` for
+subsequent replay. Review any partial output before retrying a failed run.

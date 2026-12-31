@@ -16,7 +16,7 @@ from time import monotonic
 from app import model
 from app.logging_config import configure_logging
 from app.policy import decide
-from app.replay import ReplayRecord, replay
+from app.replay import ReplayMiss, ReplayRecord, replay
 from app.schemas import ModelInput, Ticket, TriageResponse
 from app.storage import RunInfo, StorageUnavailable, Store, TicketConflict
 from app.triage import triage
@@ -88,8 +88,12 @@ def evaluate(tickets, *, mode="synthetic", policy="standard", inputs=None, recor
                         message = ModelInput(subject=ticket.subject, body=ticket.body)
                     else:
                         message = model.reviewed_input(ticket, inputs)
-                    record = replay(recordings or FIXTURES / "proposals.json",
-                                    model.replay_key(message, version))
+                    record = replay(
+                        recordings or FIXTURES / "proposals.json", model.replay_key(message, version)
+                    )
+                    expected_source = "synthetic" if mode == "synthetic" else "recorded"
+                    if record.source != expected_source:
+                        raise ReplayMiss("Proposal provenance does not match evaluation mode")
                     observation["source"] = record.source
                 observation["proposal"] = record.proposal.model_dump(exclude={"acknowledgement"})
                 return record.proposal
@@ -145,8 +149,10 @@ def score(report, references, *, review_cost=20, missed_refund=100, missed_high_
     if len(labels) != len(references["tickets"]):
         raise ValueError("Multiple labels for one ticket")
     rows = report["cases"]
-    predictions = [(c, labels[c["ticket_id"]]) for c in rows
-                   if c["proposal"] is not None and c["ticket_id"] in labels]
+    predictions = [
+        (c, labels[c["ticket_id"]]) for c in rows
+        if c["proposal"] is not None and c["ticket_id"] in labels
+    ]
     n = len(predictions)
     counts = Counter()
     costs = {"reviews": 0, "wrong_refunds": 0, "missed_refunds": 0, "missed_high_risk": 0}
@@ -193,6 +199,7 @@ def score(report, references, *, review_cost=20, missed_refund=100, missed_high_
         "basis": "provisional reference comparison",
         "policy": report["policy_version"], "sources": report["sources"],
         "cases": len(rows), "scored": n, "unscored": len(rows) - n,
+        "references_without_observations": len(labels.keys() - {c["ticket_id"] for c in rows}),
         "missing_labels": sum(c["ticket_id"] not in labels for c in rows),
         "missing_proposals": sum(c["proposal"] is None for c in rows),
         "schema_valid": _rate(sum(_valid(c["response"]) for c in rows), len(rows)),
@@ -230,6 +237,8 @@ def main():
     parser.add_argument("--output", type=Path, help="New private run directory")
     parser.add_argument("--labels", type=Path, help="Reference labels for post-run scoring only")
     args = parser.parse_args()
+    if args.mode != "synthetic" and args.output and args.output.resolve().is_relative_to(FIXTURES.parent):
+        parser.error("Choose a private output folder outside the repository")
     try:
         report = evaluate(read_tickets(args.tickets), mode=args.mode, policy=args.policy,
                           inputs=args.inputs, recordings=args.recordings, output=args.output)

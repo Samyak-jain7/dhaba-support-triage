@@ -80,6 +80,27 @@ def test_replay_miss_is_not_model_evidence(ticket, tmp_path):
     assert stats["cost_inr"]["average"] is None
 
 
+def test_replay_rejects_a_synthetic_record_even_with_matching_key(ticket, tmp_path):
+    inputs = FIXTURES / "reviewed_inputs.json"
+    message = model.reviewed_input(ticket, inputs)
+    record, = json.loads((FIXTURES / "proposals.json").read_bytes())
+    record["key"] = model.replay_key(message, model.MODEL).model_dump()
+    path = tmp_path / "mislabeled.json"
+    path.write_text(json.dumps([record]))
+    result = evaluate([ticket], mode="replay", inputs=inputs, recordings=path)
+    assert result["sources"] == {"fallback": 1}
+    assert result["refund_actions"] == 0
+
+
+def test_synthetic_walkthrough_uses_fixed_reference(ticket):
+    labels = json.loads((FIXTURES / "reference.json").read_bytes())
+    standard = score(evaluate([ticket]), labels)
+    strict = score(evaluate([ticket], policy="conservative"), labels)
+    assert standard["cost_inr"]["total"] == 0
+    assert strict["cost_inr"]["total"] == 120
+    assert strict["refund_precision"]["rate"] is None
+
+
 @pytest.fixture
 def reference(ticket):
     return {
