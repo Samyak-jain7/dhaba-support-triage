@@ -30,7 +30,7 @@
 - requirements: FR-3, FR-4, FR-5, AC-3, AC-4, AC-7, AC-8, AC-9
 - scope: app/storage.py, app/triage.py, tests/test_storage.py, tests/test_recovery.py, tests/test_triage.py
 - gates: verify: uv run --locked python -m pytest -q tests/test_storage.py tests/test_recovery.py tests/test_triage.py, independent-review: pending
-- next: Use sqlite3 with foreign keys and independent unique ticket and purchase constraints. Fingerprint the validated request, keep inference outside the write transaction, recheck before committing the response and optional action. Exercise lost responses, unavailable storage and uncertain commits.
+- next: Independent P3 review pending. Offline regression at 320a9c7: 129/129 passed, including P1 50/50 and P3 21/21. Earlier stale badges refer to prior source revisions. Review concurrent refunds and crash recovery before P4.
 
 ### P4 — Serve POST /triage with default replay, opt-in Claude and sanitized failures (45 min)
 

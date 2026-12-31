@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: P3 — Persist one decision and at most one simulated refund across races and restarts (55 min)
 - blocker: none
-- next action: Use sqlite3 with foreign keys and independent unique ticket and purchase constraints. Fingerprint the validated request, keep inference outside the write transaction, recheck before committing the response and optional action. Exercise lost responses, unavailable storage and uncertain commits.
+- next action: Independent P3 review pending. Offline regression at 320a9c7: 129/129 passed, including P1 50/50 and P3 21/21. Earlier stale badges refer to prior source revisions. Review concurrent refunds and crash recovery before P4.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: verify:pending, independent-review:pending
+- gates: verify:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,8 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 9ee3b622f830c88da4f93fbd93a6554259d044c2b0765b2983bfe4bac30b992b. Use --since only after receiving that full packet; kickoff is not the packet.
-- ASSUMPTION-d4a10508: For this exercise the billing snapshot comes from a trusted internal caller. Only simulate actions l…
-- DECISION-c7251662: Backend track
-- KNOWLEDGE-458484e1: Evidence required
+Context fingerprint: 0bed8fa55eaf6bea751699568b708326a2e753baa163b815de37142906ab064b. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-1db73865: P3 recovery proof and offline regressions
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
