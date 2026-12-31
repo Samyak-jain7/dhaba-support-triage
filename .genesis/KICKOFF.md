@@ -4,11 +4,11 @@
 
 - objective: Build a small, locally runnable POST /triage service for support agents with validated model output, policy-controlled refund decisions, safe retries, private logs and keyless replay. Document the 12-case evaluation, outage design and actual AI use.
 - phase/status: build/active
-- active task: P3 — Persist one decision and at most one simulated refund across races and restarts (55 min)
+- active task: P4 — Serve POST /triage with default replay, opt-in Claude and sanitized failures (45 min)
 - blocker: none
-- next action: Independent P3 review pending. Offline regression at 320a9c7: 129/129 passed, including P1 50/50 and P3 21/21. Earlier stale badges refer to prior source revisions. Review concurrent refunds and crash recovery before P4.
+- next action: Wire FastAPI and Claude Sonnet 5.6. Bound retries and timeouts. Sanitize outbound input, logs and errors. Inject a fake transport for all provider tests. Keep silent live fallback impossible. Test 4xx, 409 and 503 paths.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: verify:pass, independent-review:pending
+- gates: verify:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,8 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 0bed8fa55eaf6bea751699568b708326a2e753baa163b815de37142906ab064b. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: a895dccdf3369541affa3e2b7bcdfc3d6e7e0494bbf0e97e68669b5aa04abb17. Use --since only after receiving that full packet; kickoff is not the packet.
 - KNOWLEDGE-1db73865: P3 recovery proof and offline regressions
+- KNOWLEDGE-7de02c55: P1 offline verification
+- KNOWLEDGE-a6606755: P1 regression check after P2
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
