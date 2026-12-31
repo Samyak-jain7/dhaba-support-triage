@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: P2 — Decide refunds and escalation independently and draft consistent replies (45 min)
 - blocker: none
-- next action: Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned.
+- next action: Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: verify:pending, independent-review:pending
+- gates: verify:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,8 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: a63ab6122bbef6d6195b2092f99b85c512f57f32b296b04df4d0572ce8165516. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-c7251662: Backend track
+Context fingerprint: eb9bb219caf8a5f1e01ea4bf122d72f119dbb5ad619f75afac9990e064422855. Use --since only after receiving that full packet; kickoff is not the packet.
 - ASSUMPTION-d4a10508: For this exercise the billing snapshot comes from a trusted internal caller. Only simulate actions l…
-- KNOWLEDGE-458484e1: Evidence required
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

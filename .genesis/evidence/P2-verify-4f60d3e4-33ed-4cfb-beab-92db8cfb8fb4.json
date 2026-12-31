@@ -1,0 +1,30 @@
+{
+  "task": "P2",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "4f60d3e4-33ed-4cfb-beab-92db8cfb8fb4",
+  "command": "uv run --locked python -m pytest -q tests/test_policy.py tests/test_replies.py tests/test_contracts.py",
+  "started_at": "2026-12-31T13:16:49.447Z",
+  "observed_at": "2026-12-31T13:16:49.883Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "........................................................................ [ 76%]\n......................                                                   [100%]\n94 passed in 0.07s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "80ac9ffd714cad94eb0a438dad4a96f26e0d59a0",
+    "dirty": true
+  },
+  "source_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9",
+  "before_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9",
+  "config_hash": "9e4b04a521e61beae105cd97bae75c4af72e31fe6cf69ef84e817f8461bd483c",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "22a428a1c12631ba2d32f3513668c3141325f54ec7f887a6bd1ad47994f3e590"
+}

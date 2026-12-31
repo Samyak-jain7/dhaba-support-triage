@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2026-12-31T13:09:28.451Z"
+    "updated_at": "2026-12-31T13:17:02.577Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "P2",
     "blocker": null,
-    "next_action": "Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned."
+    "next_action": "Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108."
   },
   "commands": {},
   "workflow": {
@@ -449,6 +449,29 @@
         "fixtures",
         "app/replay.py"
       ]
+    },
+    {
+      "id": "KNOWLEDGE-90a9702c",
+      "title": "P2 policy milestone",
+      "text": "Local commit 6cd086d separates eligibility from escalation. Three synthetic regressions caught false approvals for an amount mismatch, a past renewal and a policy question. Added explicit intent checks and conflicting charge guards. All 86 tests passed locally. No model calls.",
+      "source": "P2 synthetic test run",
+      "tags": [],
+      "recorded_at": "2026-12-31T13:13:56.378Z",
+      "paths": [
+        "app/policy.py"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-6a44d412",
+      "title": "P2 reply and regression milestones",
+      "text": "Local commits 86e76f5 and 80ac9ff added payment intent checks and English/Hinglish reply composition. All 108 tests passed. Reusing one synthetic proposal at two usage limits produced an approval and then a human-review draft with no stale approval. This is synthetic proof only. Free text detectors are conservative heuristics, and generated acknowledgements must match approved localized openings.",
+      "source": "P2 local synthetic checks",
+      "tags": [],
+      "recorded_at": "2026-12-31T13:16:42.154Z",
+      "paths": [
+        "app/replies.py",
+        "app/policy.py"
+      ]
     }
   ],
   "tasks": [
@@ -600,8 +623,14 @@
           "kind": "command",
           "command": "uv run --locked python -m pytest -q tests/test_policy.py tests/test_replies.py tests/test_contracts.py",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P2-verify-4f60d3e4-33ed-4cfb-beab-92db8cfb8fb4.json",
+            "hash": "22a428a1c12631ba2d32f3513668c3141325f54ec7f887a6bd1ad47994f3e590",
+            "source_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9",
+            "config_hash": "9e4b04a521e61beae105cd97bae75c4af72e31fe6cf69ef84e817f8461bd483c",
+            "observed_at": "2026-12-31T13:16:49.883Z"
+          }
         },
         {
           "id": "independent-review",
@@ -612,13 +641,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned.",
+      "next_action": "Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.154Z",
-      "updated_at": "2026-12-31T13:00:19.154Z",
+      "updated_at": "2026-12-31T13:17:02.396Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -921,6 +950,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T13:07:14.538Z"
+    },
+    {
+      "id": "4f60d3e4-33ed-4cfb-beab-92db8cfb8fb4",
+      "task": "P2",
+      "kind": "gate",
+      "command": "uv run --locked python -m pytest -q tests/test_policy.py tests/test_replies.py tests/test_contracts.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 30735,
+      "child_pid": 30790,
+      "started_at": "2026-12-31T13:16:49.447Z",
+      "status": "passed",
+      "before_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9",
+      "config_hash": "9e4b04a521e61beae105cd97bae75c4af72e31fe6cf69ef84e817f8461bd483c",
+      "environment": {
+        "node": "v26.0.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T13:16:49.883Z"
     }
   ],
   "authorizations": [],
@@ -928,14 +981,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T13:09:28.435Z",
+    "at": "2026-12-31T13:17:02.556Z",
     "revision": {
-      "commit": "f20911b5573b8552627a4ba3a3fb8e5127e33a9f",
+      "commit": "80ac9ffd714cad94eb0a438dad4a96f26e0d59a0",
       "dirty": true,
-      "source_hash": "dcf28583c1f1e57f972454996ca1555f135bc10510be0231295888c6c73b8448"
+      "source_hash": "79e361610d03ed1799b30977784d1eb81633d755ede6e8db45b7987a371de7c9"
     },
     "active_task": "P2",
-    "next_action": "Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned."
+    "next_action": "Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108."
   },
   "legacy": null
 }

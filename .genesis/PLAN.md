@@ -22,7 +22,7 @@
 - requirements: FR-2, FR-3, FR-4, AC-2, AC-3, AC-5, AC-9
 - scope: app/policy.py, app/replies.py, app/schemas.py, tests/test_policy.py, tests/test_replies.py
 - gates: verify: uv run --locked python -m pytest -q tests/test_policy.py tests/test_replies.py tests/test_contracts.py, independent-review: pending
-- next: Codex writes pure policy rules and localized reply composition. Cover consent and AutoPay follow-up, third-party claims, abuse, multiple charges, self-service, uncertainty and contradictory draft text. Keep monetary outputs server-owned.
+- next: Independent human review of the P2 diff and proof is pending. Check refund blockers, separate consent and AutoPay follow-up, and localized drafts. The P2 gate passed 94 tests and the full suite passed 108.
 
 ### P3 — Persist one decision and at most one simulated refund across races and restarts (55 min)
 
