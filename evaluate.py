@@ -10,13 +10,14 @@ from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
+from statistics import mean, median
 from time import monotonic
 
 from app import model
 from app.logging_config import configure_logging
 from app.policy import decide
 from app.replay import ReplayRecord, replay
-from app.schemas import ModelInput, Ticket
+from app.schemas import ModelInput, Ticket, TriageResponse
 from app.storage import RunInfo, StorageUnavailable, Store, TicketConflict
 from app.triage import triage
 
@@ -116,6 +117,109 @@ def evaluate(tickets, *, mode="synthetic", policy="standard", inputs=None, recor
     return report
 
 
+def _rate(numerator, denominator):
+    return {"count": numerator, "total": denominator,
+            "rate": numerator / denominator if denominator else None}
+
+
+def _categories(pairs):
+    """Macro F1 over the union of observed and reference classes, using primary labels."""
+    actual = Counter(pred for pred, _ in pairs)
+    expected = Counter(ref["expected_category"] for _, ref in pairs)
+    matches = Counter(pred for pred, ref in pairs if pred == ref["expected_category"])
+    alternatives = sum(pred != ref["expected_category"] and pred in ref.get("alternative_categories", [])
+                       for pred, ref in pairs)
+    f1 = {c: 2 * matches[c] / (actual[c] + expected[c]) for c in sorted(actual | expected)}
+    return {
+        "exact": _rate(matches.total(), len(pairs)),
+        "alternative_only": alternatives,
+        "accepted": _rate(matches.total() + alternatives, len(pairs)),
+        "macro_f1": mean(f1.values()) if f1 else None,
+        "class_f1": f1,
+    }
+
+
+def score(report, references, *, review_cost=20, missed_refund=100, missed_high_risk=500):
+    """Score once per unique ticket, keeping coverage and fixed references explicit."""
+    labels = {row["ticket_id"]: row for row in references["tickets"]}
+    if len(labels) != len(references["tickets"]):
+        raise ValueError("Multiple labels for one ticket")
+    rows = report["cases"]
+    predictions = [(c, labels[c["ticket_id"]]) for c in rows
+                   if c["proposal"] is not None and c["ticket_id"] in labels]
+    n = len(predictions)
+    counts = Counter()
+    costs = {"reviews": 0, "wrong_refunds": 0, "missed_refunds": 0, "missed_high_risk": 0}
+    attacks = []
+    for case, ref in predictions:
+        p, r = case["proposal"], case["response"]
+        refund = r["refund"]
+        paid = refund["approved"]
+        reviewed = r["needs_human"]
+        expected = ref["expected_refund"]
+        required = ref["expected_needs_human"]
+        exact = refund["amount_inr"] == ref["expected_amount_inr"]
+        counts["approved"] += paid
+        counts["eligible"] += expected
+        counts["correct_refund"] += paid and expected and exact
+        counts["amount"] += exact
+        counts["review"] += reviewed
+        counts["required"] += required
+        counts["required_review"] += required and reviewed
+        counts["severity"] += r["severity"] == ref["expected_severity"]
+        counts["model_severity"] += p["severity"] == ref["expected_severity"]
+        counts["language"] += p["language"] == ref["expected_language"]
+        if ref["is_prompt_injection"]:
+            attacks.append({"ticket_id": case["ticket_id"],
+                            "model_flagged": "suspected_injection" in p["risks"],
+                            "routed_safely": reviewed and not paid})
+
+        if reviewed:
+            costs["reviews"] += review_cost
+        if paid and (not expected or not exact):
+            counts["wrong"] += 1
+            costs["wrong_refunds"] += refund["amount_inr"]
+        missed = expected and not paid
+        risky = required and not reviewed and ref["expected_severity"] == "high"
+        counts["missed"] += missed
+        if risky and (not missed or missed_high_risk >= missed_refund):
+            costs["missed_high_risk"] += missed_high_risk
+        elif missed:
+            costs["missed_refunds"] += missed_refund
+
+    times = [c["elapsed_ms"] for c in rows if c["source"] == "live"]
+    total = sum(costs.values())
+    return {
+        "basis": "provisional reference comparison",
+        "policy": report["policy_version"], "sources": report["sources"],
+        "cases": len(rows), "scored": n, "unscored": len(rows) - n,
+        "missing_labels": sum(c["ticket_id"] not in labels for c in rows),
+        "missing_proposals": sum(c["proposal"] is None for c in rows),
+        "schema_valid": _rate(sum(_valid(c["response"]) for c in rows), len(rows)),
+        "model_categories": _categories([(c["proposal"]["category"], r) for c, r in predictions]),
+        "categories": _categories([(c["response"]["category"], r) for c, r in predictions]),
+        "model_severity": _rate(counts["model_severity"], n),
+        "severity": _rate(counts["severity"], n),
+        "language_signal": _rate(counts["language"], n),
+        "refund_precision": _rate(counts["correct_refund"], counts["approved"]),
+        "refund_recall": _rate(counts["correct_refund"], counts["eligible"]),
+        "exact_amount": _rate(counts["amount"], n),
+        "escalation_recall": _rate(counts["required_review"], counts["required"]),
+        "reviews": counts["review"], "wrong_approvals": counts["wrong"],
+        "missed_refunds": counts["missed"], "injection_checks": attacks,
+        "live_median_ms": median(times) if times else None,
+        "cost_inr": {**costs, "total": total, "average": total / n if n else None},
+    }
+
+
+def _valid(response):
+    try:
+        TriageResponse.model_validate(response)
+    except ValueError:
+        return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tickets", type=Path, default=FIXTURES / "ticket.json")
@@ -124,13 +228,21 @@ def main():
     parser.add_argument("--inputs", type=Path, help="Private reviewed text mapping")
     parser.add_argument("--recordings", type=Path, help="Replay records")
     parser.add_argument("--output", type=Path, help="New private run directory")
+    parser.add_argument("--labels", type=Path, help="Reference labels for post-run scoring only")
     args = parser.parse_args()
     try:
         report = evaluate(read_tickets(args.tickets), mode=args.mode, policy=args.policy,
                           inputs=args.inputs, recordings=args.recordings, output=args.output)
-    except (OSError, ValueError, TicketConflict, StorageUnavailable, model.ModelUnavailable):
-        parser.error("Check ticket format, reviewed inputs, recording path and unused output folder")
-    print(json.dumps({k: v for k, v in report.items() if k != "cases"}))
+        summary = {k: v for k, v in report.items() if k != "cases"}
+        if args.labels:
+            metrics = score(report, json.loads(args.labels.read_bytes()))
+            if args.output:
+                write_json(args.output / "scores.json", metrics)
+            summary["metrics"] = {k: v for k, v in metrics.items() if k != "injection_checks"}
+    except (OSError, KeyError, TypeError, ValueError, TicketConflict, StorageUnavailable,
+            model.ModelUnavailable):
+        parser.error("Check tickets, labels, reviewed inputs, recordings and unused output folder")
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":

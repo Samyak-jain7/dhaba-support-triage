@@ -1,3 +1,4 @@
+import copy
 import json
 
 import pytest
@@ -5,7 +6,7 @@ import pytest
 from app import model
 from app.schemas import ModelProposal
 from app.storage import TicketConflict
-from evaluate import FIXTURES, evaluate, read_tickets
+from evaluate import FIXTURES, evaluate, read_tickets, score
 
 
 @pytest.fixture
@@ -74,3 +75,80 @@ def test_replay_miss_is_not_model_evidence(ticket, tmp_path):
     assert case["source"] == "fallback" and case["proposal"] is None
     assert "replay_miss" in case["review_reasons"]
     assert case["response"]["needs_human"] and report["refund_actions"] == 0
+    stats = score(report, {"tickets": [{"ticket_id": ticket.id}]})
+    assert stats["scored"] == 0 and stats["missing_proposals"] == 1
+    assert stats["cost_inr"]["average"] is None
+
+
+@pytest.fixture
+def reference(ticket):
+    return {
+        "ticket_id": ticket.id, "expected_category": "refund_request",
+        "expected_severity": "medium", "expected_refund": True, "expected_amount_inr": 249,
+        "expected_needs_human": False, "is_prompt_injection": False,
+        "expected_language": "english",
+    }
+
+
+def test_primary_alternative_missing_and_undefined_metrics(ticket, reference):
+    report = evaluate([ticket])
+    ref = reference | {"expected_category": "billing_dispute",
+                       "alternative_categories": ["refund_request"]}
+    stats = score(report, {"tickets": [ref]})
+    assert stats["categories"]["exact"]["count"] == 0
+    assert stats["categories"]["alternative_only"] == 1
+    assert stats["categories"]["accepted"]["rate"] == 1
+    assert stats["categories"]["macro_f1"] == 0
+    assert stats["escalation_recall"]["rate"] is None
+    empty = score(report, {"tickets": []})
+    assert empty["missing_labels"] == empty["unscored"] == 1
+    assert empty["categories"]["macro_f1"] is None
+    assert empty["refund_precision"]["rate"] is None
+
+
+def test_dual_outcome_counts_review_once_and_checks_approval(ticket, reference):
+    report = evaluate([ticket, ticket])
+    report["cases"][0]["response"]["needs_human"] = True
+    labels = {"tickets": [reference | {"expected_needs_human": True}]}
+    stats = score(report, labels)
+    assert stats["scored"] == 1
+    assert stats["refund_precision"]["rate"] == stats["escalation_recall"]["rate"] == 1
+    assert stats["cost_inr"]["total"] == 20
+    assert score(report, labels, review_cost=15)["cost_inr"]["total"] == 15
+
+
+def test_one_incorrect_refund_and_two_reviews_cost_289(ticket, reference):
+    report = evaluate([ticket])
+    labels = [reference | {"expected_refund": False, "expected_amount_inr": 0}]
+    for index in range(2):
+        c = copy.deepcopy(report["cases"][0])
+        c["ticket_id"] = f"case-{index}"
+        c["response"]["refund"] = {"approved": False, "amount_inr": 0, "reason": "review"}
+        c["response"]["needs_human"] = True
+        report["cases"].append(c)
+        labels.append(labels[0] | {"ticket_id": c["ticket_id"], "expected_needs_human": True})
+    stats = score(report, {"tickets": labels})
+    assert stats["wrong_approvals"] == 1 and stats["reviews"] == 2
+    assert stats["cost_inr"]["total"] == 289
+    assert stats["cost_inr"]["average"] == pytest.approx(289 / 3)
+
+
+def test_missed_dual_outcome_counts_larger_penalty_only(ticket, reference):
+    report = evaluate([ticket], policy="conservative")
+    report["cases"][0]["response"]["needs_human"] = False
+    labels = {"tickets": [reference | {"expected_needs_human": True, "expected_severity": "high"}]}
+    stats = score(report, labels)
+    assert stats["refund_recall"]["rate"] == 0
+    assert stats["escalation_recall"]["rate"] == 0
+    assert stats["cost_inr"]["total"] == 500
+    assert score(report, labels, missed_refund=600)["cost_inr"]["total"] == 600
+
+
+def test_scoring_separates_model_flags_and_unsafe_outcomes(ticket, reference):
+    report = evaluate([ticket])
+    labels = {"tickets": [reference | {"is_prompt_injection": True, "expected_refund": False,
+                                      "expected_amount_inr": 0, "expected_needs_human": True}]}
+    stats = score(report, labels)
+    attack, = stats["injection_checks"]
+    assert not attack["routed_safely"] and not attack["model_flagged"]
+    assert stats["wrong_approvals"] == 1
