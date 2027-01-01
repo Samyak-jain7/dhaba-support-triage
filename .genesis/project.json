@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T07:35:00.481Z"
+    "updated_at": "2027-01-01T07:41:22.871Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
+    "phase": "planning",
     "status": "active",
-    "active_task": "P6",
+    "active_task": null,
     "blocker": null,
-    "next_action": "P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks."
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
   },
   "commands": {},
   "workflow": {
@@ -58,15 +58,10 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-31T13:01:20.420Z",
-      "source_hash": "e6a3ce4892eb7adecc43b76c6ac16b893f2224656c6a6c5dfd4ef74c10342e63"
+      "at": "2027-01-01T07:41:13.297Z",
+      "source_hash": "d84a6858e4b2d855b0df3bc5150c2c18880da1643ebae9c97b7ec8dd7ea6db62"
     },
-    "plan_approval": {
-      "human": "Samyak",
-      "reason": "I approve the implementation plan. Let's start with P1 and keep the Genesis dashboard updated as you go.",
-      "at": "2026-12-31T13:03:06.410Z",
-      "source_hash": "e6a3ce4892eb7adecc43b76c6ac16b893f2224656c6a6c5dfd4ef74c10342e63"
-    }
+    "plan_approval": null
   },
   "artifacts": [
     {
@@ -568,6 +563,28 @@
       "recorded_at": "2027-01-01T07:31:40.865Z",
       "paths": [
         "evaluate.py",
+        "README.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-e6818bae",
+      "title": "Clean P6 verification",
+      "text": "At 896ce5c, a clean tracked-file export using an empty home and uv cache installed Python 3.13.12 and 27 packages. 189 tests passed with no credentials. The documented synthetic evaluation ran offline. Both POST bodies matched README exactly, first synthetic then stored. An unused loopback port replaced occupied 8000. Replayed both models privately without new calls and verified all 24 results and both model mismatch rejection checks.",
+      "source": "P6 clean export, uv lock, HTTP and private replay checks",
+      "tags": [],
+      "recorded_at": "2027-01-01T07:40:13.852Z",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-d683608b",
+      "title": "README agreement basis",
+      "text": "Samyak directed use of his earlier annotation corrections. The agreement column compares actual refunds and routing against those pre-run references and identifies T-1004 as the mismatch. No separate post-run human audit is claimed. The comparison and disclosure use the private journal and model evidence.",
+      "source": "Samyak, P6 case annotation clarification",
+      "tags": [],
+      "recorded_at": "2027-01-01T07:40:14.038Z",
+      "paths": [
         "README.md"
       ]
     }
@@ -1083,7 +1100,7 @@
     {
       "id": "P6",
       "outcome": "Verify the clean-machine run and document results, outage design and authorship (60 min)",
-      "state": "active",
+      "state": "queued",
       "risk": "low",
       "owner": "Codex",
       "scope": [
@@ -1124,17 +1141,23 @@
           "kind": "command",
           "command": "uv run --locked python -m pytest -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P6-verify-a5ee0a95-1e42-4b86-961b-c42efff4c57c.json",
+            "hash": "e8006b818b2eb017ed8b29163b6f2bc2af62fc4881f430b34caf2392f1f9b44f",
+            "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+            "config_hash": "d7ae634622df9ac954b2d9112299c6bb7a8545f69ec58be2652bd917fbefd574",
+            "observed_at": "2027-01-01T07:40:25.736Z"
+          }
         }
       ],
-      "next_action": "P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks.",
+      "next_action": "P6 verified at 896ce5c. All 189 tests passed, both model replays matched 12/12, setup and HTTP retries passed in a clean export. Local delivery ready for Samyak to review. No push or submission.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.545Z",
-      "updated_at": "2027-01-01T07:35:00.310Z",
+      "updated_at": "2027-01-01T07:40:32.398Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -1169,6 +1192,55 @@
         "tests/test_triage.py": "59fe6ba97ab537bdf5a66a44bf1a9f643dd42d8be43a3426b9b6e097f1889694",
         "uv.lock": "b52ec949e5e72da801918f6892fa51325a6652fb18ff490ab150de9bec32a799"
       }
+    },
+    {
+      "id": "P6-MODEL",
+      "outcome": "Verify the requested Haiku 5.5 default and configurable Sonnet 5.6 in the shared provider",
+      "state": "queued",
+      "risk": "low",
+      "owner": "Codex",
+      "scope": [
+        "app/model.py",
+        "tests/test_clean_run.py"
+      ],
+      "dependencies": [
+        "P5"
+      ],
+      "requirements": [
+        "FR-3",
+        "FR-5",
+        "AC-7"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "model-selection",
+          "actor": "Local evaluator",
+          "scope": "Provider model selection and recording keys",
+          "environment": "local-synthetic",
+          "duration": "Fresh startup with each selection",
+          "observable": "The default is Haiku 5.5. CLAUDE_MODEL selects Sonnet 5.6. Unknown model names fail startup, and replay remains keyless.",
+          "gate": "verify"
+        }
+      ],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "uv run --locked python -m pytest -q tests/test_clean_run.py tests/test_api.py tests/test_model.py tests/test_evaluate.py",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Verify user-requested change from commit 844869f. Run both model configurations offline and repeat P6 verification.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2027-01-01T07:41:13.138Z",
+      "updated_at": "2027-01-01T07:41:13.138Z"
     }
   ],
   "learning_proposals": [],
@@ -1208,6 +1280,15 @@
       "task": "P5",
       "human": "Samyak",
       "reason": "Samyak approved P5 following the live model comparison and requested P6 with Haiku 5.5 primary and Sonnet configurable.",
+      "revision": null
+    },
+    {
+      "id": "febd87d6-b845-4580-9aef-d7c338869b81",
+      "at": "2027-01-01T07:41:12.799Z",
+      "action": "requeue",
+      "task": "P6",
+      "human": null,
+      "reason": "Preserve P6 and its passing receipt while separating the model change requested with P5 approval from the original README and smoke-test scope.",
       "revision": null
     }
   ],
@@ -1355,6 +1436,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T13:56:45.015Z"
+    },
+    {
+      "id": "a5ee0a95-1e42-4b86-961b-c42efff4c57c",
+      "task": "P6",
+      "kind": "gate",
+      "command": "uv run --locked python -m pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 61829,
+      "child_pid": 61956,
+      "started_at": "2027-01-01T07:40:22.396Z",
+      "status": "passed",
+      "before_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+      "config_hash": "d7ae634622df9ac954b2d9112299c6bb7a8545f69ec58be2652bd917fbefd574",
+      "environment": {
+        "node": "v26.0.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T07:40:25.736Z"
     }
   ],
   "authorizations": [],
@@ -1362,14 +1467,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T07:35:00.464Z",
+    "at": "2027-01-01T07:41:22.846Z",
     "revision": {
-      "commit": "5308b2892c94fb6747877cca3017bf593f44ea4b",
+      "commit": "896ce5c7184b8f6ff101dd054067a4a55950bd71",
       "dirty": true,
-      "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71"
+      "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72"
     },
-    "active_task": "P6",
-    "next_action": "P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks."
+    "active_task": null,
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
   },
   "legacy": null
 }
