@@ -221,9 +221,9 @@ The [implementation plan](.genesis/PLAN.md) linked each milestone to its require
 
 One decision I changed was how refunds interact with escalation. The first design blocked every refund that needed human review. I separated the two decisions so an eligible refund could go ahead while a person investigated a disputed AutoPay mandate. [The policy tests](tests/test_policy.py) check both outcomes together, including what happens when usage exceeds the refund limit.
 
-### Authorship and lessons
+### Authorship and the prompt that helped most
 
-Codex wrote approximately **100% of the application and test code** and helped with evaluation and documentation. Claude supplied runtime proposals. I chose the policies, corrected reference decisions and directed the switch to Haiku. I wrote no implementation code by hand, so I have no hand-written example to report.
+I chose Genesis so I could steer the build without writing implementation code by hand. Codex wrote approximately **100% of the application and test code** and helped with evaluation and documentation. Claude supplied runtime proposals. I set the refund rules, corrected the reference decisions, reviewed the evidence and chose Haiku after comparing both models.
 
 My most useful prompt to Codex concerned replay and policy changes.
 
@@ -231,4 +231,14 @@ My most useful prompt to Codex concerned replay and policy changes.
 
 That question separated three concerns. The recording captures the model proposal, the server regenerates the reply from the current decision, and each experiment uses a fresh ledger. A normal customer retry still gets the original response.
 
-**A mistake caught in testing.** Codex's first refund guard could approve a policy question if the model incorrectly asserted refund intent and the account had an eligible charge. A synthetic test reproduced it with “What is the refund policy?” The fix requires request language in the ticket and rejects status questions, conflicting amounts and references to older charges. The [regression cases](tests/test_policy.py) also cover a request to reverse a cancellation. These language checks still need wider multilingual testing.
+### Three corrections during the build
+
+**1. A cancellation reversal triggered a refund.** In a synthetic test, the customer wrote “Please reverse the cancellation and keep the plan.” The test deliberately supplied a mistaken model proposal with `refund_requested=true` and an otherwise eligible ₹249 renewal. Codex’s first guard matched “please reverse” and approved ₹249. The customer wanted to keep the subscription.
+
+The [fix](https://github.com/Samyak-jain7/propel-assignment/commit/86e76f5) rejects that interpretation. Replaying the same input now returns ₹0, `unclear_refund_request` and `needs_human=true`. The [regression tests](tests/test_policy.py) also cover “When will I get a refund?” and a request for ₹1,499 against a ₹249 payment. The language checks remain heuristic.
+
+**2. A successful HTTP status hid a broken response.** The initial tests covered malformed text inside a valid Claude response. A mock returning HTTP 200 with just `{}` exposed a different failure. The SDK tried to iterate over missing content and raised `TypeError` before our proposal validator ran. Codex [enabled strict SDK response validation](https://github.com/Samyak-jain7/propel-assignment/commit/8dc340f). The same input now follows the provider-unavailable path, with human review and no refund. [Three tests](tests/test_model.py) cover empty, non-JSON and incorrectly shaped responses.
+
+**3. Accuracy could hide every missed refund.** I challenged the proposed 0.80 confidence cutoff and asked for precision and recall. On our provisional labels, a rule that never approved a refund would get **9 of 12 decisions right (75% accuracy)** while missing all three eligible refunds (**0% recall**). With zero approvals, precision would be undefined.
+
+I separated the runtime decision from the [offline evaluation](evaluate.py). At runtime, explicit uncertainty triggers review and server rules control refunds. Against the fixed references, all three approvals were correct (3/3 precision), all three eligible refunds were caught (3/3 recall), and seven required escalations were caught with one additional referral. Those counts show what the system missed and what it sent to a person unnecessarily.

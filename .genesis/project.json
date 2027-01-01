@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T09:49:43.799Z"
+    "updated_at": "2027-01-01T09:57:22.254Z"
   },
   "policy": {
     "ponytail": "full",
@@ -622,6 +622,17 @@
       "source": "Samyak, README follow-up after the email draft",
       "tags": [],
       "recorded_at": "2027-01-01T09:49:43.570Z",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-085ce74b",
+      "title": "Evidence for three AI workflow corrections",
+      "text": "README explains the deliberate choice to delegate implementation, the false cancellation-reversal refund and the malformed provider response. Reproduced both failures and fixes from historical Git revisions offline. Confirmed 9/12 refund accuracy and zero recall for a hypothetical reject-all baseline. All 189 tests pass. No new live inference.",
+      "source": "Samyak, Task 4 annotation on authorship and concrete mistakes",
+      "tags": [],
+      "recorded_at": "2027-01-01T09:57:22.072Z",
       "paths": [
         "README.md"
       ]
@@ -1630,11 +1641,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T09:49:43.776Z",
+    "at": "2027-01-01T09:57:22.238Z",
     "revision": {
-      "commit": "ce245358e8a1984bc69e5f3fcd80feaef8f8a887",
+      "commit": "55411edd0e380d85f53a279c9398bd1c250ef661",
       "dirty": true,
-      "source_hash": "389666b2ff519a1aeeaa86d9d3d1718ba4622bba22a3a3b4d71ee322848773f1"
+      "source_hash": "4a16f59b1c5af97c0abd828383db02cf0a4ecf419eb756ec63fb57252bc243ec"
     },
     "active_task": null,
     "next_action": "Review completed work and choose the next bounded outcome."
