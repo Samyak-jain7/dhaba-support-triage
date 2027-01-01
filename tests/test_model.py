@@ -5,6 +5,7 @@ import anthropic
 import httpx
 import pytest
 
+from app import model
 from app.model import MODEL, TIMEOUT_SECONDS, ModelUnavailable, claude, reviewed_input
 from app.schemas import Ticket
 from app.storage import RunInfo, Store
@@ -27,6 +28,8 @@ def message(ticket):
 @pytest.fixture
 def transport(monkeypatch):
     """Keep real SDK serialization and parsing, replace all outbound HTTP."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "offline-test-only")
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     sdk = anthropic.Anthropic
     calls = []
 
@@ -42,7 +45,6 @@ def transport(monkeypatch):
             assert "api_key" not in kwargs and "auth_token" not in kwargs
             assert kwargs["max_retries"] == 0
             return sdk(
-                api_key="fake-test-key",
                 http_client=httpx.Client(transport=httpx.MockTransport(respond)),
                 **kwargs,
             )
@@ -65,7 +67,7 @@ def test_sdk_only_sends_reviewed_message_and_closed_schema(ticket, message, tran
     calls = transport(provider_reply(json.dumps(PROPOSAL)))
     assert claude(message).model_dump() == PROPOSAL
     request, = calls
-    assert request.url.path == "/v1/messages"
+    assert str(request.url) == "https://api.anthropic.com/v1/messages"
     assert request.extensions["timeout"]["read"] == TIMEOUT_SECONDS
     data = json.loads(request.content)
     assert data["model"] == MODEL
@@ -76,6 +78,24 @@ def test_sdk_only_sends_reviewed_message_and_closed_schema(ticket, message, tran
     schema = data["output_config"]["format"]["schema"]
     assert schema["additionalProperties"] is False
     assert not {"refund", "needs_human", "amount_inr"} & schema["properties"].keys()
+
+
+@pytest.mark.parametrize("status", [400, 403, 404])
+def test_custom_model_rejection_fails_closed_without_switching_models(
+    monkeypatch, ticket, message, transport, tmp_path, status
+):
+    selected = "claude-test-20990101"
+    monkeypatch.setattr(model, "MODEL", selected)
+    calls = transport(httpx.Response(status, json={"error": "private-provider-marker"}))
+    result = triage(
+        ticket, Store(tmp_path / "test.db"), infer=lambda: claude(message),
+        run=RunInfo("live", selected, model.PROMPT_VERSION, "policy-v1"),
+    )
+    request, = calls
+    assert request.url.host == "api.anthropic.com"
+    assert json.loads(request.content)["model"] == selected
+    assert result.needs_human and not result.refund.approved and result.refund.amount_inr == 0
+    assert "private-provider-marker" not in result.model_dump_json()
 
 
 @pytest.mark.parametrize("bad", [

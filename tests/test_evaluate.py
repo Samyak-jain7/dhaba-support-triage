@@ -45,6 +45,7 @@ def test_preflight_prevents_partial_live_calls(tmp_path, ticket):
 
 
 def test_fake_live_capture_can_be_replayed_without_inference(tmp_path, ticket, monkeypatch):
+    monkeypatch.setattr(model, "MODEL", "claude-test-20990101")
     calls = []
     output = tmp_path / "run"
     inputs = FIXTURES / "reviewed_inputs.json"
@@ -57,12 +58,21 @@ def test_fake_live_capture_can_be_replayed_without_inference(tmp_path, ticket, m
     monkeypatch.setattr(model, "claude", fake)
     live = evaluate([ticket, ticket], mode="live", inputs=inputs, output=output)
     assert live["sources"] == {"live": 1}
+    assert live["model_version"] == "claude-test-20990101"
+    record, = json.loads((output / "recordings.json").read_bytes())
+    assert record["key"]["model_version"] == live["model_version"]
     assert json.loads((output / "observations.json").read_bytes()) == live
     replayed = evaluate([ticket], mode="replay", inputs=inputs,
                         recordings=output / "recordings.json")
     assert replayed["sources"] == {"recorded": 1}
     assert replayed["cases"][0]["response"] == live["cases"][0]["response"]
     assert len(calls) == 1 and ticket.body != calls[0].body
+    monkeypatch.setattr(model, "MODEL", "claude-haiku-5-5")
+    mismatch = evaluate([ticket], mode="replay", inputs=inputs,
+                        recordings=output / "recordings.json")
+    assert mismatch["sources"] == {"fallback": 1}
+    assert mismatch["cases"][0]["response"]["needs_human"]
+    assert mismatch["refund_actions"] == 0 and len(calls) == 1
     with pytest.raises(FileExistsError):
         evaluate([ticket], mode="live", inputs=inputs, output=output)
     assert len(calls) == 1

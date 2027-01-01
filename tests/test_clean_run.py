@@ -22,10 +22,14 @@ def clean_env(tmp_path):
 @pytest.mark.parametrize(("override", "expected"), [
     (None, "claude-haiku-5-5"),
     ("claude-sonnet-5-6", "claude-sonnet-5-6"),
-    ("unknown", None),
+    ("claude-opus-5-6", "claude-opus-5-6"),
+    ("  claude-test-20990101  ", "claude-test-20990101"),
+    ("", None),
+    ("   ", None),
+    ("invalid model", None),
 ])
 def test_model_selection_at_startup(clean_env, override, expected):
-    if override:
+    if override is not None:
         clean_env["CLAUDE_MODEL"] = override
     proc = subprocess.run(
         [sys.executable, "-c", "from app.model import MODEL; print(MODEL)"],

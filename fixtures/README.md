@@ -21,20 +21,24 @@ Live requests use Anthropic credits. Exit the replay server first. Authenticate 
 **macOS or Linux**
 
 ```sh
-MODEL_MODE=live TRIAGE_DB=haiku.sqlite3 uv run --locked uvicorn app.main:app
+MODEL_MODE=live TRIAGE_DB=demo-live.sqlite3 uv run --locked uvicorn app.main:app
 ```
 
 **Windows PowerShell**
 
 ```powershell
 $env:MODEL_MODE = "live"
-$env:TRIAGE_DB = "haiku.sqlite3"
+$env:TRIAGE_DB = "demo-live.sqlite3"
 uv run --locked uvicorn app.main:app
 ```
 
 Use the curl example above. For a fresh request, `X-Inference: live` confirms the live path. A 200 alone can also indicate a safe fallback. In PowerShell, close that terminal after the live test so its settings don't carry over.
 
-Haiku 5.5 is the live default, superseding the original Sonnet choice in the [design spec](../SPEC.md). To compare Sonnet, set `CLAUDE_MODEL=claude-sonnet-5-6` and `TRIAGE_DB=sonnet.sqlite3` in the server environment before starting it. `CLAUDE_MODEL` also selects the recorded replay and evaluation model. Switching models does not invalidate a stored decision, so use a distinct database for each comparison.
+### Choose an Anthropic model
+
+Haiku 5.5 (`claude-haiku-5-5`) is the default. In the same terminal as your Anthropic credentials, set `CLAUDE_MODEL` to the exact API ID of any Anthropic model you can use with structured outputs. For example, use `export CLAUDE_MODEL=claude-sonnet-5-6` on macOS or Linux, or `$env:CLAUDE_MODEL = "claude-sonnet-5-6"` in PowerShell. [Start a new server with a fresh database](../README.md#try-live-claude-optional) when changing models. Unset the variable to restore Haiku. Blank IDs or IDs containing spaces are invalid.
+
+The service and evaluator send live requests only to Anthropic. An unavailable or incompatible model triggers review with zero automatic refund. Use the same `CLAUDE_MODEL` for capture and recorded replay. A different ID causes a replay miss without a network call. The bundled synthetic demo stays keyless regardless of the model choice.
 
 ## Private inputs and recorded replay
 

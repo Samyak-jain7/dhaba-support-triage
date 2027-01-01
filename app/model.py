@@ -12,9 +12,9 @@ from .replay import ReplayKey
 from .schemas import ModelInput, ModelProposal, Ticket
 
 # Resolve once at startup so inference, replay keys and the ledger use the same ID.
-MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
-if MODEL not in {"claude-haiku-5-5", "claude-sonnet-5-6"}:
-    raise ValueError("CLAUDE_MODEL must be claude-haiku-5-5 or claude-sonnet-5-6")
+MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5").strip()
+if not MODEL or not MODEL.isprintable() or re.search(r"\s", MODEL):
+    raise ValueError("CLAUDE_MODEL must be a non-empty Anthropic model ID without whitespace")
 
 PROMPT_VERSION = "triage-v1"
 SCHEMA_VERSION = "proposal-v1"

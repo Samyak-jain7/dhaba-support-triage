@@ -68,7 +68,16 @@ Send one ticket per request. Invalid input returns 422, a changed payload under 
 - **CLI sign-in.** Install the [Claude Platform CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart), run `ant auth login` and complete the browser sign-in. Check it with `ant auth status`. The Python SDK can use that local login.
 - **API key.** Set `ANTHROPIC_API_KEY` in the server's environment instead. Keep the key out of the repo. If you want to use CLI sign-in, unset any existing `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` first.
 
-**2. Start the live server** from the repository root. Stop any server using port 8001. Each command starts with a new temporary SQLite database so the sample cannot reuse a stored reply. Haiku 5.5 is the default live model. To use Sonnet instead, set `CLAUDE_MODEL=claude-sonnet-5-6` before starting.
+**2. Choose a model and start the live server.** Leave `CLAUDE_MODEL` unset for **Haiku 5.5** (`claude-haiku-5-5`). To use another model with your own Anthropic key, set `CLAUDE_MODEL` to an [Anthropic API model ID](https://platform.claude.com/docs/en/models/overview) your account can access. Choose one that supports [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). For example, run one of these commands in the server terminal before starting it.
+
+| Shell | Example override | Restore the default |
+|---|---|---|
+| macOS or Linux | `export CLAUDE_MODEL=claude-opus-5-6` | `unset CLAUDE_MODEL` |
+| Windows PowerShell | `$env:CLAUDE_MODEL = "claude-opus-5-6"` | `Remove-Item Env:CLAUDE_MODEL` |
+
+The server and evaluator read the model ID at startup. Use `ANTHROPIC_API_KEY` only for the credential. Setting a model alone leaves replay enabled. Live inference always uses Anthropic. If the API rejects the model, the service requests human review with zero automatic refund and never switches models on its own.
+
+Start from the repository root with port 8001 free. Each command uses a fresh database so a stored reply cannot mask the model change.
 
 **macOS or Linux**
 
@@ -106,7 +115,7 @@ HTTP 200 and `X-Triage-Mode: live` can also appear on a fallback. Check `X-Infer
 |---|---|
 | `live` | Claude returned a valid proposal. API usage applies. |
 | `stored` | The ticket already has a decision, including a possible fallback. No new call. |
-| `unavailable` or `timeout` | The service returned a safe draft with `needs_human=true` and zero automatic refund. Check authentication, provider availability and the input mapping. A missing or unsafe mapping blocks the call before any text is sent. |
+| `unavailable` or `timeout` | The service returned a safe draft with `needs_human=true` and zero automatic refund. Check authentication, model access, structured output support and the input mapping. A missing or unsafe mapping blocks the call before any text is sent. |
 | `synthetic`, `recorded` or `replay_miss` | You reached replay mode. Check the server command and port. Replay never calls Claude. |
 
 After fixing a fallback, stop the server with **Ctrl+C** and repeat step 2 to get a fresh database. Repeating the request alone returns the stored fallback. To return to replay, open a fresh terminal and use the [default server command](#try-the-api-in-a-browser).
