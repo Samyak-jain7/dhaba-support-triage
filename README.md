@@ -143,3 +143,41 @@ Holding the Sonnet proposals and references fixed, I replayed three policies. Co
 | 48 h, 0–4 | 3 | 8 | 0 | ₹160 | ₹13.33 |
 
 No policy produced an incorrect approval against these references. Each review costs ₹20, a missed eligible refund ₹100, a missed high-risk escalation ₹500 and a wrong refund its amount. Overlapping omission penalties use the higher value. Only T-1012 changed under the zero-opens rule. The extra referral and missed approval cost ₹120 together.
+
+## Backend design
+
+### What survives a retry today
+
+[SQLite](app/storage.py) stores two tables. Each request checks the ticket ID and a fingerprint of the full validated input before inference. The service repeats that check inside a short write transaction and commits the final response and optional simulated refund together.
+
+| Table | Keys | Data kept |
+|---|---|---|
+| `triage_decisions` | `ticket_id` primary key | Request hash, validated response, model, prompt and policy versions, mode, escalation reasons, timestamp |
+| `refund_actions` | `refund_id` primary key, independently unique `ticket_id` and `purchase_id` | Amount in whole INR, reason and timestamp. The ticket references its decision. |
+
+A crash between writes rolls back both. A lost response after commit returns the saved decision on retry. If a commit reports an error, the service checks for a durable result on a fresh connection. Two simultaneous requests can pay for two model calls because inference happens outside the lock. Only one refund survives, even across different tickets for the same purchase. [Recovery tests](tests/test_recovery.py) interrupt a worker on both sides of the commit.
+
+### Proposed outage handling at 50 tickets per second
+
+The prototype is synchronous. I have not load-tested it at this rate. At the observed Haiku mean of roughly 1.85 seconds, 50 arrivals per second would imply about 92 concurrent requests if latency held. The provider quota and tail latency determine the safe limit.
+
+1. **Accept work durably.** Move the ledger to PostgreSQL. Insert a job keyed by ticket ID and request hash before queueing. Store a reference to the access-controlled ticket source, job state, retry count, lease expiry and next attempt time. Queue only the job ID. Retries reuse the same job or completed decision.
+2. **Keep the queue bounded.** Limit concurrent calls and enforce request and token quotas. Use short leases, backoff with jitter and a retry budget. Pause model calls during sustained timeouts or rate limits. Prioritize possible fraud and duplicate debits for human review.
+3. **Give a truthful response.** While the model is unavailable, persist a review handoff with zero automatic refund and a localized acknowledgement. For example, “We received your request. A support agent will check it before any refund is approved.” If even the handoff cannot be saved, return 503 with `Retry-After`. Ask the client to retry using the same ID. Never claim the request was queued before it was stored.
+4. **Protect real payments.** A real payment integration would add an outbox record to the decision transaction. A worker would use the refund ID as a provider idempotency key and reconcile an uncertain result before retrying.
+
+**At 3 AM**, start with the opaque `X-Request-ID`. The existing log line shows status, inference source, mode and duration. For a spike in review handoffs, compare `timeout` with `replay_miss` to distinguish provider trouble from incompatible recordings. Raw messages, identifiers, prompts and exception bodies stay out of the application log.
+
+**One dashboard metric** is automatic refund precision. Audit a sample of approvals against verified billing records and divide correct approvals, including the exact amount, by all audited approvals. Show the sample size and report no data for an empty denominator. Investigate any incorrect approval before expanding automation.
+
+## How I used AI
+
+Codex wrote approximately **100% of the application and test code** and helped with evaluation and documentation. Claude supplied runtime proposals. I chose the policies, corrected reference decisions, reviewed milestone evidence through Genesis and directed the switch to Haiku. I wrote no implementation code by hand, so I have no hand-written example to report.
+
+My most useful prompt to Codex concerned replay and policy changes.
+
+> Can you explain how with replay we are using the model response again even if the refund policy is changed? Because if the rules change then we need to do inference again, right? And how can we rerun the same ticket?
+
+That question separated three concerns. The recording captures the model proposal, the server regenerates the reply from the current decision, and each experiment uses a fresh ledger. A normal customer retry still gets the original response.
+
+**A mistake caught in testing.** Codex's first refund guard could approve a policy question if the model incorrectly asserted refund intent and the account had an eligible charge. A synthetic test reproduced it with “What is the refund policy?” The fix requires request language in the ticket and rejects status questions, conflicting amounts and references to older charges. The [regression cases](tests/test_policy.py) also cover a request to reverse a cancellation. These language checks still need wider multilingual testing.
