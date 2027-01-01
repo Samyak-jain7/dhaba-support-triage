@@ -1,0 +1,30 @@
+{
+  "task": "P6",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "5e275e09-4046-4c10-99af-6dc3da4e51f2",
+  "command": "uv run --locked python -m pytest -q",
+  "started_at": "2027-01-01T07:42:10.016Z",
+  "observed_at": "2027-01-01T07:42:14.566Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "........................................................................ [ 38%]\n........................................................................ [ 76%]\n.............................................                            [100%]\n189 passed in 4.18s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "7c7d0abacc7dad6325ad1bfd8b2cc4238747121f",
+    "dirty": true
+  },
+  "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+  "before_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+  "config_hash": "8211d1dea5d6c204f3cf0d6ad1814e47f6b082d6cbfe92e0c9482a34f4eb6aa0",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "9149becb17c2379ffc0439bddf2864a9b571d25d1b9aec48b0005c913a78680d"
+}
