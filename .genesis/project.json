@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T07:42:42.874Z"
+    "updated_at": "2027-01-01T07:44:59.243Z"
   },
   "policy": {
     "ponytail": "full",
@@ -589,6 +589,17 @@
       "source": "Samyak, P6 case annotation clarification",
       "tags": [],
       "recorded_at": "2027-01-01T07:40:14.038Z",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-d642d331",
+      "title": "Submission evidence for model choice",
+      "text": "The README Why Haiku section covers the two-model pilot. A separate, sanitized submission note in the private P5 folder contains copy-ready wording, paired timings and the cost arithmetic. Reverified identical input fingerprints and all 24 offline replays against both saved live runs. No new inference or external sharing.",
+      "source": "Samyak, comparison evidence annotation",
+      "tags": [],
+      "recorded_at": "2027-01-01T07:44:59.020Z",
       "paths": [
         "README.md"
       ]
@@ -1597,9 +1608,9 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T07:42:42.857Z",
+    "at": "2027-01-01T07:44:59.222Z",
     "revision": {
-      "commit": "7c7d0abacc7dad6325ad1bfd8b2cc4238747121f",
+      "commit": "7f9c85a0ad4afc30aa4d4aeede4b1e089c3d6adb",
       "dirty": true,
       "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72"
     },
