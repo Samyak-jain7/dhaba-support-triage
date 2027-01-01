@@ -4,7 +4,7 @@
 
 **Replay runs by default.** For live inference I chose Haiku 5.5 after comparing it with Sonnet 5.6 on the same 12 cases. Both produced identical final actions and drafts. Haiku cost about 94% less in this small run.
 
-[Run locally](#run-locally) · [System design](#system-design) · [Model comparison](#why-haiku) · [How I used Genesis](#how-i-used-ai)
+[Run locally](#run-locally) · [Live Claude](#try-live-claude-optional) · [System design](#system-design) · [Model comparison](#why-haiku) · [How I used Genesis](#how-i-used-ai)
 
 ## Run locally
 
@@ -55,9 +55,61 @@ uv run --locked python -m pytest -q
 uv run --locked python evaluate.py --labels fixtures/reference.json
 ```
 
-The evaluator uses a separate database. For curl, recorded replay, or paid live inference with Haiku or Sonnet, see the [fixture and configuration guide](fixtures/README.md).
+The evaluator uses a separate database. See the [fixture guide](fixtures/README.md) for recorded replay and policy comparisons.
 
 Send one ticket per request. Invalid input returns 422, a changed payload under an existing ID returns 409, and unavailable storage returns 503. An unknown replay input returns a review draft with zero refund and `X-Inference: replay_miss`. Check the header when interpreting a 200.
+
+### Try live Claude (optional)
+
+**Live inference uses Anthropic API credits.** Signing in leaves the default server in replay mode. `demo.py` always runs the keyless example. A live request can incur a second charge if the SDK request is retried.
+
+**1. Authenticate in the server terminal.** Choose one option.
+
+- **CLI sign-in.** Install the [Claude Platform CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart), run `ant auth login` and complete the browser sign-in. Check it with `ant auth status`. The Python SDK can use that local login.
+- **API key.** Set `ANTHROPIC_API_KEY` in the server's environment instead. Keep the key out of the repo. If you want to use CLI sign-in, unset any existing `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` first.
+
+**2. Start the live server** from the repository root. Stop any server using port 8001. Each command starts with a new temporary SQLite database so the sample cannot reuse a stored reply. Haiku 5.5 is the default live model. To use Sonnet instead, set `CLAUDE_MODEL=claude-sonnet-5-6` before starting.
+
+**macOS or Linux**
+
+```sh
+live_dir=$(mktemp -d) &&
+  MODEL_MODE=live TRIAGE_DB="$live_dir/triage.sqlite3" \
+  uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+**Windows PowerShell**
+
+```powershell
+$env:MODEL_MODE = "live"
+$env:TRIAGE_DB = Join-Path $env:TEMP "triage-$([guid]::NewGuid()).sqlite3"
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+**3. Submit the sample** in a second terminal from the repository root. Use `curl.exe` in Windows PowerShell. Keep the [ticket](fixtures/ticket.json) unchanged so it matches the [reviewed paraphrase](fixtures/reviewed_inputs.json). Only the paraphrase goes to Claude. Billing data stays local.
+
+```sh
+curl -i -H "Content-Type: application/json" --data-binary "@fixtures/ticket.json" http://127.0.0.1:8001/triage
+```
+
+**4. Verify `X-Inference: live`.** Look above the JSON for these lines (capitalization may vary).
+
+```http
+HTTP/1.1 200 OK
+X-Triage-Mode: live
+X-Inference: live
+```
+
+HTTP 200 and `X-Triage-Mode: live` can also appear on a fallback. Check `X-Inference` to see what happened. Refunds are always simulated and decided locally.
+
+| `X-Inference` | What happened |
+|---|---|
+| `live` | Claude returned a valid proposal. API usage applies. |
+| `stored` | The ticket already has a decision, including a possible fallback. No new call. |
+| `unavailable` or `timeout` | The service returned a safe draft with `needs_human=true` and zero automatic refund. Check authentication, provider availability and the input mapping. A missing or unsafe mapping blocks the call before any text is sent. |
+| `synthetic`, `recorded` or `replay_miss` | You reached replay mode. Check the server command and port. Replay never calls Claude. |
+
+After fixing a fallback, stop the server with **Ctrl+C** and repeat step 2 to get a fresh database. Repeating the request alone returns the stored fallback. To return to replay, open a fresh terminal and use the [default server command](#try-the-api-in-a-browser).
 
 ## Decision rules
 
