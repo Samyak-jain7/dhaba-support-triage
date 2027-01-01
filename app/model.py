@@ -1,6 +1,7 @@
 """The live boundary accepts reviewed text only. No client exists during replay."""
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -10,7 +11,11 @@ from pydantic import ValidationError
 from .replay import ReplayKey
 from .schemas import ModelInput, ModelProposal, Ticket
 
-MODEL = "claude-sonnet-5-6"
+# Resolve once at startup so inference, replay keys and the ledger use the same ID.
+MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
+if MODEL not in {"claude-haiku-5-5", "claude-sonnet-5-6"}:
+    raise ValueError("CLAUDE_MODEL must be claude-haiku-5-5 or claude-sonnet-5-6")
+
 PROMPT_VERSION = "triage-v1"
 SCHEMA_VERSION = "proposal-v1"
 TIMEOUT_SECONDS = 12.0
