@@ -33,14 +33,18 @@ _WARNINGS = {
     "account_compromise": r"\bhacked\b|account (?:takeover|compromised)|stolen card",
     "third_party": r"\bmy (?:father|mother|friend|brother|sister|wife|husband)'s (?:card|account)",
     "duplicate_debit": r"\b(?:twice|double (?:charge|debit)|duplicate (?:charge|debit)|do baar)\b",
-    "consent_dispute": r"(?:never|did not|didn't) (?:agree|consent)|without (?:my )?consent",
+    "consent_dispute": (
+        r"\b(?:never|did not|didn't) (?:agreed?|consent(?:ed)?|authori[sz]ed?|give (?:my )?(?:consent|permission))\b|"
+        r"\bwithout (?:my )?(?:consent|permission|authori[sz]ation)\b|"
+        r"\b(?:meri (?:permission|marzi) ke bina|bina meri (?:permission|marzi))\b"
+    ),
     "autopay_dispute": (
         r"(?:turned off|disabled|revoked|cancelled) (?:my )?(?:upi )?auto[ -]?pay|"
-        r"auto[ -]?pay (?:was )?(?:off|disabled|revoked|cancelled)"
+        r"auto[ -]?pay (?:was )?(?:off|disabled|revoked|cancelled|band)\b"
     ),
     "unclear_charge": (
-        r"\b(?:all|both|multiple|several) (?:my )?(?:payments|charges|renewals)|"
-        r"\b(?:previous|older|last (?:month|year)(?:'s)?) (?:payment|charge|renewal)|"
+        r"\b(?:all|both|multiple|several|two|three|[2-9]) (?:my )?(?:payments|charges|renewals)\b|"
+        r"\b(?:previous|old|older|last (?:month|year)(?:'s)?) (?:payment|charge|renewal)|"
         r"\brefund (?:my |the )?trial\b"
     ),
 }
@@ -54,7 +58,7 @@ def _clear_request(text: str) -> bool:
     if re.search(
         r"\b(?:refund (?:policy|status|rules|pending)|no refund|where is my refund|"
         r"reverse (?:the |my )?cancellation|(?:don't|do not|not|never) "
-        r"(?:want |need |issue |requesting |get )?(?:a |my )?(?:refund|reverse|money back))\b",
+        r"(?:(?:want|need) (?:you to )?|issue |requesting |get )?(?:a |my )?(?:refund|reverse|money back))\b",
         text,
     ):
         return False
@@ -110,8 +114,8 @@ def decide(
 ) -> Decision:
     """Use None for an unavailable or invalid proposal, including a replay miss."""
     text = " ".join(f"{ticket.subject} {ticket.body}".casefold().replace("’", "'").split())
-    review = set(proposal.risks if proposal else ())
-    review.update(name for name, pattern in _WARNINGS.items() if re.search(pattern, text))
+    text_risks = {name for name, pattern in _WARNINGS.items() if re.search(pattern, text)}
+    review = text_risks.union(proposal.risks if proposal else ())
     category = proposal.category if proposal else "unclear"
     severity = proposal.severity if proposal else "medium"
     language = proposal.language if proposal else (
@@ -124,7 +128,8 @@ def decide(
     if category == "unclear":
         review.add("unclear_intent")
 
-    topics = set()
+    # A model warning can require review. Only ticket evidence can name the follow-up.
+    topics = text_risks & {"consent_dispute", "autopay_dispute"}
     if category == "cancellation" or re.search(r"\bcancel\b|stop (?:my )?(?:plan|subscription)", text):
         topics.add("cancel")
         if re.search(r"\b(plan|renewal|subscription|trial|membership)\b", text):

@@ -29,9 +29,12 @@ class ReplayKey(Contract, frozen=True):
         )
 
 
+RecordSource = Literal["recorded", "synthetic"]
+
+
 class ReplayRecord(Contract):
     key: ReplayKey
-    source: Literal["recorded", "synthetic"]
+    source: RecordSource
     proposal: ModelProposal
 
 
@@ -39,7 +42,7 @@ class ReplayMiss(LookupError):
     """The caller must route to review with zero refund and report the miss."""
 
 
-def replay(path: Path, key: ReplayKey) -> ReplayRecord:
+def replay(path: Path, key: ReplayKey, *, expected_source: RecordSource | None = None) -> ReplayRecord:
     """Read a small local JSON array and reject missing or ambiguous matches."""
     try:
         records = json.loads(path.read_bytes())
@@ -53,6 +56,9 @@ def replay(path: Path, key: ReplayKey) -> ReplayRecord:
     if len(matches) != 1:
         raise ReplayMiss("Expected exactly one matching recording")
     try:
-        return ReplayRecord.model_validate(matches[0])
+        record = ReplayRecord.model_validate(matches[0])
     except ValidationError:
         raise ReplayMiss("Invalid recorded proposal") from None
+    if expected_source is not None and record.source != expected_source:
+        raise ReplayMiss("Proposal source does not match replay mode")
+    return record

@@ -83,7 +83,9 @@ def create_app(
                     request.state.inference = "live"
                     return model.claude(message)
                 record = replay(
-                    recordings or FIXTURES / "proposals.json", model.replay_key(message, version)
+                    recordings or FIXTURES / "proposals.json",
+                    model.replay_key(message, version),
+                    expected_source="synthetic" if synthetic else "recorded",
                 )
                 request.state.inference = record.source
                 return record.proposal

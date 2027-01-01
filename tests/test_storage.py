@@ -72,7 +72,9 @@ def test_duplicate_purchase_keeps_escalation_and_original_action(tmp_path, ticke
     path = tmp_path / "ledger.db"
     store = Store(path)
     first = store.save(ticket, decide(ticket, proposal), RUN)
-    second = ticket.model_copy(update={"id": "another-ticket"})
+    second = ticket.model_copy(update={
+        "id": "another-ticket", "body": "I disabled AutoPay. Please refund this renewal."
+    })
     proposal.risks = ["autopay_dispute"]
     duplicate = store.save(second, decide(second, proposal), RUN)
     assert duplicate.needs_human and "AutoPay" in duplicate.reply_draft

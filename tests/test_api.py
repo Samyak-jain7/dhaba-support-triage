@@ -76,17 +76,22 @@ def test_miss_never_calls_live_provider(tmp_path, recordings):
     assert response.json()["needs_human"] and response.json()["refund"]["amount_inr"] == 0
 
 
-def test_replay_recorded_proposal_with_approved_input(tmp_path):
+@pytest.mark.parametrize("source", ["recorded", "synthetic"])
+def test_replay_recorded_proposal_with_approved_input(tmp_path, source):
     message = model.reviewed_input(
         Ticket.model_validate(TICKET), FIXTURES / "reviewed_inputs.json"
     )
     record, = json.loads((FIXTURES / "proposals.json").read_bytes())
-    record.update(key=model.replay_key(message, model.MODEL).model_dump(), source="recorded")
+    record.update(key=model.replay_key(message, model.MODEL).model_dump(), source=source)
     path = tmp_path / "records.json"
     path.write_text(json.dumps([record]))
     response = post(create_app(database=tmp_path / "demo.db", recordings=path))
-    assert response.headers["X-Inference"] == "recorded"
-    assert response.json()["refund"]["approved"]
+    if source == "recorded":
+        assert response.headers["X-Inference"] == "recorded"
+        assert response.json()["refund"]["approved"]
+    else:
+        assert response.headers["X-Inference"] == "replay_miss"
+        assert response.json()["needs_human"] and response.json()["refund"]["amount_inr"] == 0
 
 
 def test_login_alone_does_not_select_live_mode(tmp_path, monkeypatch):
@@ -122,3 +127,27 @@ def test_live_failure_returns_safe_durable_response(tmp_path, monkeypatch, error
     assert r.status_code == 200 and r.json()["needs_human"]
     assert not r.json()["refund"]["approved"] and "marker" not in r.text
     assert post(api).headers["X-Inference"] == "stored"
+
+
+def test_reviewed_sample_keeps_model_only_consent_flag_internal(tmp_path, monkeypatch):
+    calls = []
+
+    def fake(message):
+        calls.append(message)
+        proposal = json.loads((FIXTURES / "proposals.json").read_bytes())[0]["proposal"]
+        return ModelProposal.model_validate(proposal | {"risks": ["consent_dispute"]})
+
+    monkeypatch.setattr(model, "claude", fake)
+    api = create_app(mode="live", database=tmp_path / "demo.db")
+    first = post(api)
+    result = first.json()
+    assert first.headers["X-Inference"] == "live"
+    assert result["needs_human"] and result["refund"]["approved"]
+    assert "consent" not in result["reply_draft"].lower()
+    assert post(api).json() == result and len(calls) == 1
+    assert calls[0].body != TICKET["body"]
+    assert "unexpected" not in calls[0].subject.lower()
+    changed = post(api, TICKET | {"id": "different", "body": "Unreviewed text"})
+    assert changed.headers["X-Inference"] == "unavailable"
+    assert changed.json()["needs_human"] and not changed.json()["refund"]["approved"]
+    assert len(calls) == 1

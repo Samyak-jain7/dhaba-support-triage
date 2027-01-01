@@ -16,7 +16,7 @@ from time import monotonic
 from app import model
 from app.logging_config import configure_logging
 from app.policy import decide
-from app.replay import ReplayMiss, ReplayRecord, replay
+from app.replay import ReplayRecord, replay
 from app.schemas import ModelInput, Ticket, TriageResponse
 from app.storage import RunInfo, StorageUnavailable, Store, TicketConflict
 from app.triage import triage
@@ -89,11 +89,10 @@ def evaluate(tickets, *, mode="synthetic", policy="standard", inputs=None, recor
                     else:
                         message = model.reviewed_input(ticket, inputs)
                     record = replay(
-                        recordings or FIXTURES / "proposals.json", model.replay_key(message, version)
+                        recordings or FIXTURES / "proposals.json",
+                        model.replay_key(message, version),
+                        expected_source="synthetic" if mode == "synthetic" else "recorded",
                     )
-                    expected_source = "synthetic" if mode == "synthetic" else "recorded"
-                    if record.source != expected_source:
-                        raise ReplayMiss("Proposal provenance does not match evaluation mode")
                     observation["source"] = record.source
                 observation["proposal"] = record.proposal.model_dump(exclude={"acknowledgement"})
                 return record.proposal

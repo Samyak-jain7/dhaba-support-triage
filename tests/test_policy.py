@@ -119,6 +119,9 @@ def test_hard_blocker_overrides_follow_up(ticket, proposal, risk):
     "Please refund last year's renewal.",
     "What is the refund policy?",
     "I don't want a refund.",
+    "I do not want you to refund me.",
+    "Please refund my old renewal.",
+    "I want a refund for the first of my two charges.",
     "Please don’t refund my card.",
     "Where is my invoice?",
 ])

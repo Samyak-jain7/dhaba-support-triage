@@ -121,3 +121,39 @@ def test_abstention_and_failure_are_safe(ticket):
     assert fallback.category == "unclear" and fallback.confidence == 0
     assert fallback.needs_human and not fallback.refund.approved
     assert "team" in fallback.reply_draft and "aapki" in fallback.reply_draft
+
+
+@pytest.mark.parametrize("language", ["english", "hinglish"])
+@pytest.mark.parametrize("risks", [
+    ["consent_dispute"], ["autopay_dispute"], ["consent_dispute", "autopay_dispute"],
+])
+def test_model_only_warnings_keep_review_but_do_not_invent_an_investigation(ticket, language, risks):
+    if language == "hinglish":
+        ticket.body = "Reminder miss ho gaya. Mere paise wapas chahiye."
+    r = respond(ticket, "refund_request", requested=True, language=language, risks=risks,
+                acknowledgement="We'll investigate consent and AutoPay.")
+    assert r.needs_human and r.severity == "high"
+    assert r.refund.approved and r.refund.amount_inr == 249
+    assert not any(word in r.reply_draft.lower() for word in ("consent", "permission", "autopay"))
+    assert ("support agent" if language == "english" else "support team") in r.reply_draft
+
+
+def test_only_the_dispute_supported_by_the_ticket_is_named(ticket):
+    ticket.body = "I turned off AutoPay. Please reverse the renewal."
+    r = respond(ticket, "billing_dispute", requested=True,
+                risks=["consent_dispute", "autopay_dispute"])
+    assert r.refund.approved and r.needs_human
+    assert "AutoPay" in r.reply_draft and "consent" not in r.reply_draft
+
+
+def test_explicit_consent_in_subject_survives_an_incorrect_model_proposal(ticket):
+    ticket.subject = "Renewed without my permission"
+    ticket.body = "Please refund the renewal."
+    r = respond(ticket, "refund_request", requested=True)
+    assert r.needs_human and r.severity == "high" and "consent" in r.reply_draft
+
+
+def test_consent_signal_never_overrides_a_blocker(ticket):
+    r = respond(ticket, "refund_request", requested=True,
+                risks=["consent_dispute", "suspected_injection"])
+    assert r.needs_human and r.refund.amount_inr == 0 and "consent" not in r.reply_draft

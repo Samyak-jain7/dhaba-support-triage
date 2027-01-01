@@ -18,7 +18,7 @@
 uv run --locked demo.py
 ```
 
-The first run needs internet access. uv downloads Python 3.13 if needed and installs the locked dependencies. If your terminal cannot find `uv`, reopen it after installation.
+The first run needs internet access unless Python and the dependencies are already cached. uv downloads Python 3.13 if needed and installs the locked dependencies. If your terminal cannot find `uv`, reopen it after installation.
 
 The demo submits a [synthetic ticket](fixtures/ticket.json) to `POST /triage` twice inside the process. It prints a simulated **₹249 approval**, then `Retry: stored decision returned unchanged.` It exits and removes its temporary database. To repeat it without network access, run `uv run --offline --locked demo.py`.
 
@@ -75,7 +75,7 @@ Send one ticket per request. Invalid input returns 422, a changed payload under 
 | macOS or Linux | `export CLAUDE_MODEL=claude-opus-5-6` | `unset CLAUDE_MODEL` |
 | Windows PowerShell | `$env:CLAUDE_MODEL = "claude-opus-5-6"` | `Remove-Item Env:CLAUDE_MODEL` |
 
-The server and evaluator read the model ID at startup. Use `ANTHROPIC_API_KEY` only for the credential. Setting a model alone leaves replay enabled. Live inference always uses Anthropic. If the API rejects the model, the service requests human review with zero automatic refund and never switches models on its own.
+The server and evaluator read the model ID at startup. This configurable Haiku default supersedes the original Sonnet choice in [the design spec](SPEC.md). Use `ANTHROPIC_API_KEY` only for the credential. Setting a model alone leaves replay enabled. Live inference always uses Anthropic. If the API rejects the model, the service requests human review with zero automatic refund and never switches models on its own.
 
 Start from the repository root with port 8001 free. Each command uses a fresh database so a stored reply cannot mask the model change.
 
@@ -118,18 +118,21 @@ HTTP 200 and `X-Triage-Mode: live` can also appear on a fallback. Check `X-Infer
 | `unavailable` or `timeout` | The service returned a safe draft with `needs_human=true` and zero automatic refund. Check authentication, model access, structured output support and the input mapping. A missing or unsafe mapping blocks the call before any text is sent. |
 | `synthetic`, `recorded` or `replay_miss` | You reached replay mode. Check the server command and port. Replay never calls Claude. |
 
-After fixing a fallback, stop the server with **Ctrl+C** and repeat step 2 to get a fresh database. Repeating the request alone returns the stored fallback. To return to replay, open a fresh terminal and use the [default server command](#try-the-api-in-a-browser).
+For a new demo after changing models, updating draft rules or correcting a fallback, stop the server with **Ctrl+C** and repeat step 2. The same ticket in the same database always returns its original response, including the old draft. Keep the operational ledger intact. To return to replay, open a fresh terminal and use the [default server command](#try-the-api-in-a-browser).
 
 ## Decision rules
 
 - **Intent and severity.** Pick the highest-impact issue from `refund_request`, `billing_dispute`, `cancellation`, `access_issue`, `technical_issue`, `general_inquiry` and `unclear`. Routine guidance is low, refund requests or lost access are at least medium, and fraud, duplicate debits, consent or AutoPay disputes are high. High severity always requires a human. Anger alone does not raise severity.
 - **Money.** The model can signal a refund request. Only [server policy](app/policy.py) can approve one. It checks for explicit intent, exactly one distinct successful renewal in the preceding 24 hours inclusive, and fewer than three app opens. The trusted internal billing snapshot supplies the amount. Only the ticket receipt time matters. Failed, initiated and trial purchases cannot qualify.
 - **Exceptions.** A consent or AutoPay investigation can accompany an eligible refund. Suspected fraud, third-party claims, conflicting evidence, ambiguous charges or injection block approval. Text checks are heuristic and can miss unfamiliar phrasing.
+- **Draft wording.** Model warnings can trigger human review. The reply mentions a consent or AutoPay investigation only when the original ticket supports that specific issue. A missed reminder alone gives no evidence of disputed consent.
 - **Uncertainty.** The score is self-reported. Explicit abstention triggers review regardless of the score. The SDK uses a 12-second timeout and at most one retry for connection failures, server errors or malformed proposals. Invalid output after retries, missing recordings and model failures yield review with zero refund. English and Hinglish templates use the final decision and allowlisted acknowledgements.
 
 ## Evaluation
 
-I compared one live run per model at different times. Both used identical reviewed message fingerprints, prompt, schema and policy. Identifiers, raw records, billing history and reference answers stayed local. Each run had its own SQLite database. Replaying each model's 12 saved proposals reproduced all final responses and review reasons without new inference.
+I compared one live run per model at different times. Both used identical reviewed message fingerprints, prompt, schema and policy. Identifiers, raw records, billing history and reference answers stayed local. Each run had its own SQLite database. The table reports those original runs. The bundled example is synthetic. Private inputs, recordings and reference labels stay outside this repository.
+
+**Offline regression check.** After tightening the reply wording, I replayed all 24 saved proposals. Refunds, routing, categories, severity and review reasons were unchanged. Only T-1006’s draft changed in each batch. It now addresses AutoPay without promising a separate consent investigation. The figures below describe the original live runs.
 
 ### Why Haiku
 
@@ -296,9 +299,15 @@ My most useful prompt to Codex concerned replay and policy changes.
 
 That question separated three concerns. The recording captures the model proposal, the server regenerates the reply from the current decision, and each experiment uses a fresh ledger. A normal customer retry still gets the original response.
 
+### How I caught an unsupported promise
+
+I tested it like a human. I used AI to create synthetic tickets and directed a manual test through Swagger UI. In repeated live runs with a reviewed renewal example and variants, I noticed the draft kept promising to investigate consent. The customer had missed a reminder and asked for a refund. Nothing in the ticket suggested they disputed consent.
+
+The draft treated a model warning as evidence of what the customer had said. We kept the warning for human review and changed the [reply logic](app/replies.py) to mention a consent investigation only when the [original ticket supports it](app/policy.py). A fresh live smoke test omitted the unsupported promise. That check covered one example. Separate [automated tests](tests/test_replies.py) cover model-only warnings and explicit disputes.
+
 ### Three corrections during the build
 
-**1. A cancellation reversal triggered a refund.** In a synthetic test, the customer wrote “Please reverse the cancellation and keep the plan.” The test deliberately supplied a mistaken model proposal with `refund_requested=true` and an otherwise eligible ₹249 renewal. Codex’s first guard matched “please reverse” and approved ₹249. The customer wanted to keep the subscription.
+**1. A cancellation reversal triggered a refund.** A separate automated regression test uses the request “Please reverse the cancellation and keep the plan.” The test deliberately supplied a mistaken model proposal with `refund_requested=true` and an otherwise eligible ₹249 renewal. Codex’s first guard matched “please reverse” and approved ₹249. The customer wanted to keep the subscription.
 
 The [fix](https://github.com/Samyak-jain7/dhaba-support-triage/commit/86e76f5) rejects that interpretation. Replaying the same input now returns ₹0, `unclear_refund_request` and `needs_human=true`. The [regression tests](tests/test_policy.py) also cover “When will I get a refund?” and a request for ₹1,499 against a ₹249 payment. The language checks remain heuristic.
 

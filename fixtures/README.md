@@ -16,29 +16,9 @@ On a fresh database, expect HTTP 200 with a simulated ₹249 approval. The `X-In
 
 ## Optional live inference
 
-Live requests use Anthropic credits. Exit the replay server first. Authenticate with [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) or a locally configured `ANTHROPIC_API_KEY`. Keep credentials outside the repository.
+Use the [live walkthrough](../README.md#try-live-claude-optional) for authentication, Anthropic model selection, a fresh demo database and the matching curl command on port 8001. Live requests use credits. A valid Claude proposal returns `X-Inference: live`. A retry in the same database returns `stored`, including after a fallback.
 
-**macOS or Linux**
-
-```sh
-MODEL_MODE=live TRIAGE_DB=demo-live.sqlite3 uv run --locked uvicorn app.main:app
-```
-
-**Windows PowerShell**
-
-```powershell
-$env:MODEL_MODE = "live"
-$env:TRIAGE_DB = "demo-live.sqlite3"
-uv run --locked uvicorn app.main:app
-```
-
-Use the curl example above. For a fresh request, `X-Inference: live` confirms the live path. A 200 alone can also indicate a safe fallback. In PowerShell, close that terminal after the live test so its settings don't carry over.
-
-### Choose an Anthropic model
-
-Haiku 5.5 (`claude-haiku-5-5`) is the default. In the same terminal as your Anthropic credentials, set `CLAUDE_MODEL` to the exact API ID of any Anthropic model you can use with structured outputs. For example, use `export CLAUDE_MODEL=claude-sonnet-5-6` on macOS or Linux, or `$env:CLAUDE_MODEL = "claude-sonnet-5-6"` in PowerShell. [Start a new server with a fresh database](../README.md#try-live-claude-optional) when changing models. Unset the variable to restore Haiku. Blank IDs or IDs containing spaces are invalid.
-
-The service and evaluator send live requests only to Anthropic. An unavailable or incompatible model triggers review with zero automatic refund. Use the same `CLAUDE_MODEL` for capture and recorded replay. A different ID causes a replay miss without a network call. The bundled synthetic demo stays keyless regardless of the model choice.
+Haiku 5.5 (`claude-haiku-5-5`) is the default. Use the same `CLAUDE_MODEL` for capture and recorded replay. The bundled synthetic replay stays keyless and uses its own model version.
 
 ## Private inputs and recorded replay
 
@@ -51,8 +31,7 @@ Pattern checks alone cannot reliably anonymize free text.
 
 For recorded replay, set `MODEL_MODE=replay`, `REPLAY_PATH` to a private JSON
 array of records, and `REVIEWED_INPUTS_PATH` to the matching local mapping.
-The recording key uses the reviewed text sent to the model. The bundled
-synthetic replay uses the synthetic ticket text directly and needs neither file override.
+The recording key uses the exact reviewed text sent to the model. Changing that text, model ID, prompt version or schema version requires a matching recording. Only entries marked `recorded` are valid in recorded replay. The bundled example uses `synthetic` entries and the synthetic ticket text directly. A mismatch falls back to review with zero refund and makes no live call.
 
 ## Score the same example under two policies
 

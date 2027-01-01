@@ -43,10 +43,10 @@ def compose_response(decision: Decision, *, acknowledgement: str = "") -> Triage
     def say(english: str, hindi_english: str) -> None:
         follow_up.append(localized(english, hindi_english))
 
-    if "consent_dispute" in reasons:
+    if "consent_dispute" in topics:
         say("Our team will check how consent for the renewal was recorded.",
             "Hamari team check karegi ki renewal ke liye aapki permission kaise record hui.")
-    if "autopay_dispute" in reasons:
+    if "autopay_dispute" in topics:
         say("Our team will check the AutoPay history for this renewal.",
             "Hamari team is renewal ki AutoPay history check karegi.")
     if "duplicate_debit" in reasons:
