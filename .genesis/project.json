@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2026-12-31T13:57:03.088Z"
+    "updated_at": "2027-01-01T07:31:41.233Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "P5",
     "blocker": null,
-    "next_action": "P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6."
+    "next_action": "Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6."
   },
   "commands": {},
   "workflow": {
@@ -542,6 +542,18 @@
         "evaluate.py",
         "README.md"
       ]
+    },
+    {
+      "id": "KNOWLEDGE-0547fe97",
+      "title": "Haiku 5.5 comparison with Sonnet 5.6",
+      "text": "Authorized comparison on identical reviewed inputs. 12/12 Haiku responses replayed exactly. Final decisions and drafts match Sonnet across all 12. Confidence differs in 10. Haiku proposed one additional severity mismatch corrected by the policy. Estimated API cost 93.9% lower and median elapsed time 11.1% lower in this small sequential comparison. The app still defaults to Sonnet. See private model_comparison.md.",
+      "source": "P5 live comparison with matched input fingerprints",
+      "tags": [],
+      "recorded_at": "2027-01-01T07:31:40.865Z",
+      "paths": [
+        "evaluate.py",
+        "README.md"
+      ]
     }
   ],
   "tasks": [
@@ -1007,13 +1019,13 @@
           "evidence": null
         }
       ],
-      "next_action": "P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6.",
+      "next_action": "Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.446Z",
-      "updated_at": "2026-12-31T13:57:02.903Z",
+      "updated_at": "2027-01-01T07:31:41.054Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -1285,14 +1297,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T13:57:03.071Z",
+    "at": "2027-01-01T07:31:41.212Z",
     "revision": {
-      "commit": "67511377466699727b795e68cac264db2507e6a5",
+      "commit": "4a4c5a6d7884fd5ab6888e69e0088e686c9dec6d",
       "dirty": true,
       "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71"
     },
     "active_task": "P5",
-    "next_action": "P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6."
+    "next_action": "Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6."
   },
   "legacy": null
 }

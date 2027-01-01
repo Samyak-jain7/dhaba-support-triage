@@ -46,7 +46,7 @@
 - requirements: FR-5, FR-6, NFR-1, NFR-2, AC-1, AC-6, AC-7, AC-9
 - scope: evaluate.py, tests/test_evaluate.py, fixtures
 - gates: verify: uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py, independent-review: pending
-- next: P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6.
+- next: Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6.
 
 ### P6 — Verify the clean-machine run and document results, outage design and authorship (60 min)
 

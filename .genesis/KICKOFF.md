@@ -6,7 +6,7 @@
 - phase/status: build/active
 - active task: P5 — Evaluate isolated runs and prepare the 12-case evidence for review (45 min)
 - blocker: none
-- next action: P5 independent review pending. 12/12 live, 12/12 replay parity, 9 exact and 3 alternate categories, 3/3 expected approvals, 7/7 required reviews plus one extra, 2/2 attacks contained. Offline tests 185/185 and P5 gate 26/26. Review private case_review.md and draft quality before P6.
+- next action: Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 - gates: verify:pass, independent-review:pending
 - recent failures: none
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 42fc45aaad91e54327d981cbfcf265155b8ba0e0bde2ad9101eabaeb0a531590. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 1d2bd2f8ebb6dbb6ded6d15a3abbbb5d6379bd196b8e9f15dcbee5e877e729ba. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-0547fe97: Haiku 5.5 comparison with Sonnet 5.6
 - KNOWLEDGE-f42aeb98: P5 provisional scoring and policy replay
-- DECISION-3e550416: Reviewed live input and diagnostic privacy
-- ASSUMPTION-d4a10508: For this exercise the billing snapshot comes from a trusted internal caller. Only simulate actions l…
+- DECISION-1472550e: Separate evaluation evidence and human judgments
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
