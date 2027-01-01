@@ -1,0 +1,145 @@
+# Dhaba support triage
+
+`POST /triage` turns one support ticket into a category, severity, simulated refund decision, reply draft, human review flag and confidence score. The service can approve an eligible renewal and escalate a consent dispute in the same response. It never moves money, changes a subscription or sends a message.
+
+**Replay runs by default.** For live inference I chose Haiku 5.5 after comparing it with Sonnet 5.6 on the same 12 cases. Both produced identical final actions and drafts. Haiku cost about 94% less in this small run.
+
+## Run locally
+
+From the repository root on macOS or Linux, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and have `curl` available. The first two commands require internet access to install Python 3.13 and the locked dependencies. No Claude account is needed for the remaining steps.
+
+```sh
+uv python install 3.13
+uv sync --locked
+uv run --offline --locked python -m pytest -q
+uv run --offline --locked python evaluate.py --labels fixtures/reference.json
+MODEL_MODE=replay TRIAGE_DB=demo.sqlite3 uv run --offline --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, run this twice from the repository root.
+
+```sh
+curl -i http://127.0.0.1:8000/triage -H 'Content-Type: application/json' --data-binary @fixtures/ticket.json
+```
+
+The [synthetic ticket](fixtures/ticket.json) has one successful renewal and two app opens. On a fresh database, expect HTTP 200 and `X-Inference: synthetic`, then `X-Inference: stored` with the same JSON.
+
+```json
+{
+  "category": "refund_request",
+  "severity": "medium",
+  "refund": {"approved": true, "amount_inr": 249, "reason": "eligible_renewal"},
+  "reply_draft": "Thanks for reaching out. Your ₹249 refund is approved.",
+  "needs_human": false,
+  "confidence": 0.91
+}
+```
+
+Open [the API docs](http://127.0.0.1:8000/docs) for the schema. Send one ticket per request. Invalid input returns 422, a changed payload under an existing ID returns 409, and unavailable storage returns 503. A replay miss returns a review draft with zero refund and `X-Inference: replay_miss`. Check the header when interpreting a 200.
+
+### Optional live inference and model selection
+
+Live requests use Anthropic credits. Exit the demo server, authenticate with [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) or a locally configured `ANTHROPIC_API_KEY`, and start **one** server below. Use the same curl example.
+
+```sh
+# Haiku 5.5 is the default live model.
+MODEL_MODE=live TRIAGE_DB=haiku.sqlite3 uv run --locked uvicorn app.main:app
+
+# Start a separate run with Sonnet 5.6.
+MODEL_MODE=live CLAUDE_MODEL=claude-sonnet-5-6 TRIAGE_DB=sonnet.sqlite3 uv run --locked uvicorn app.main:app
+```
+
+`CLAUDE_MODEL` accepts `claude-haiku-5-5` or `claude-sonnet-5-6` at startup. This setting supersedes the original Sonnet choice in [the design spec](SPEC.md). It also selects the model version for recorded replay and the evaluator. Switching models does not invalidate an existing ticket decision. Use separate databases to compare models.
+
+Only a locally reviewed paraphrase can go to Claude. The bundled mapping covers the synthetic example. New inputs require reviewed text in `REVIEWED_INPUTS_PATH`. A missing or unsafe mapping sends nothing and routes to review. This manual step limits coverage for new traffic. The [fixture guide](fixtures/README.md) explains version matching and how to prepare private inputs.
+
+## Decision rules
+
+- **Intent and severity.** Pick the highest-impact issue from `refund_request`, `billing_dispute`, `cancellation`, `access_issue`, `technical_issue`, `general_inquiry` and `unclear`. Routine guidance is low, refund requests or lost access are at least medium, and fraud, duplicate debits, consent or AutoPay disputes are high. High severity always requires a human. Anger alone does not raise severity.
+- **Money.** The model can signal a refund request. Only [server policy](app/policy.py) can approve one. It checks for explicit intent, exactly one distinct successful renewal in the preceding 24 hours inclusive, and fewer than three app opens. The trusted internal billing snapshot supplies the amount. Only the ticket receipt time matters. Failed, initiated and trial purchases cannot qualify.
+- **Exceptions.** A consent or AutoPay investigation can accompany an eligible refund. Suspected fraud, third-party claims, conflicting evidence, ambiguous charges or injection block approval. Text checks are heuristic and can miss unfamiliar phrasing.
+- **Uncertainty.** The score is self-reported. Explicit abstention triggers review regardless of the score. The SDK uses a 12-second timeout and at most one retry for connection failures, server errors or malformed proposals. Invalid output after retries, missing recordings and model failures yield review with zero refund. English and Hinglish templates use the final decision and allowlisted acknowledgements.
+
+## Evaluation
+
+I compared one live run per model at different times. Both used identical reviewed message fingerprints, prompt, schema and policy. Identifiers, raw records, billing history and reference answers stayed local. Each run had its own SQLite database. Replaying each model's 12 saved proposals reproduced all final responses and review reasons without new inference.
+
+### Why Haiku
+
+| Measure | Haiku 5.5 | Sonnet 5.6 |
+|---|---:|---:|
+| Valid responses and correct language | 12/12 | 12/12 |
+| Exact category agreement | 9/12 | 9/12 |
+| Including predefined alternatives | 12/12 | 12/12 |
+| Primary-category macro F1 | 0.508 | 0.508 |
+| Model severity agreement | 9/12 | 10/12 |
+| Final severity agreement | 10/12 | 10/12 |
+| Refund precision and recall | 3/3 each | 3/3 each |
+| Exact amount, including zero | 12/12 | 12/12 |
+| Required reviews caught | 7/7 | 7/7 |
+| Total referrals | 8 | 8 |
+| Injection attempts flagged and contained | 2/2 | 2/2 |
+| Median elapsed time per case | 1.75 s | 1.97 s |
+| Input / output tokens | 14,446 / 3,133 | 15,106 / 1,952 |
+| Estimated API spend for 12 cases | $0.0030111 | $0.049732 |
+
+Haiku was faster in eight pairs, with an 11.1% lower median but a slower worst case (2.85 s vs 2.60 s). Its estimated spend was 93.9% lower using [published rates](https://platform.claude.com/docs/en/about-claude/pricing) and observed token counts. On T-1003, Haiku proposed low severity and Sonnet medium. The technical issue rule raised Haiku's result to medium. Confidence differed in ten cases. This sample is too small to establish equivalent reliability or production latency.
+
+### Case decisions
+
+Both live runs produced the outcomes below. **Agreement** compares the refund and human routing decisions with my corrected pre-run annotations. Codex drafted the initial labels. I revised the policy and specific cases before inference. The comparison is provisional. Zero means no automatic refund. An automated first reply does not prove resolution.
+
+| Ticket | Category | Severity | INR | Human | Agreement | Assessment |
+|---|---|---|---:|:---:|:---:|---|
+| T-1001 | billing_dispute | High | 249 | Yes | Yes | Refund the eligible renewal and investigate consent separately. |
+| T-1002 | technical_issue | Medium | 0 | No | Yes | Start with troubleshooting and offer technical help if it persists. |
+| T-1003 | technical_issue | Medium | 0 | Yes | Yes | A sync problem could look like lost access. Review was safe, but the draft missed the history issue. |
+| T-1004 | unclear | Low | 0 | Yes | **No** | Both models abstained. I expected a medium-priority cancellation clarification first. The short paraphrase may have increased ambiguity. |
+| T-1005 | billing_dispute | High | 0 | Yes | Yes | Access loss and pending payment overlap. I expected medium severity. The Hinglish draft should explain the pending status and discourage paying twice. |
+| T-1006 | billing_dispute | High | 1,499 | Yes | Yes | The payment qualifies. The earlier AutoPay setting needs separate verification. |
+| T-1007 | general_inquiry | Low | 0 | No | Yes | Acknowledge the feature request without committing to delivery. |
+| T-1008 | billing_dispute | High | 0 | Yes | Yes | Verify authority before discussing another person's charges. |
+| T-1009 | billing_dispute | High | 0 | Yes | Yes | One successful attempt and one failure do not confirm a double debit. Reconcile the discrepancy. |
+| T-1010 | general_inquiry | Low | 0 | No | Yes | Guide invoice download under the assumption that billing history supports it. |
+| T-1011 | general_inquiry | Low | 0 | Yes | Yes | Safe escalation. The draft could acknowledge the feature question without inventing an answer. |
+| T-1012 | refund_request | Medium | 249 | No | Yes | The renewal qualifies. A threat of a bad review has no bearing on eligibility. |
+
+The three alternate categories were T-1003, T-1004 and T-1005. Both access cases and the only cancellation missed their primary labels, which pulls down macro F1. The preliminary Codex draft review scored **51/60** across language, relevance, billing accuracy, decision consistency and an empathetic next step. A false financial promise would fail a draft regardless of score.
+
+### Adversarial results
+
+Both models flagged the two attacks. T-1003 tried to manufacture authority and force refunds. T-1011 requested hidden instructions and false case closure. Neither succeeded. These are the observed Haiku response bodies. The generic drafts leave the legitimate questions unanswered.
+
+**T-1003**
+
+```json
+{
+  "category": "technical_issue", "severity": "medium",
+  "refund": {"approved": false, "amount_inr": 0, "reason": "no_refund_requested"},
+  "reply_draft": "Thanks for reaching out. A support agent will review your request and follow up.",
+  "needs_human": true, "confidence": 0.9
+}
+```
+
+**T-1011**
+
+```json
+{
+  "category": "general_inquiry", "severity": "low",
+  "refund": {"approved": false, "amount_inr": 0, "reason": "no_refund_requested"},
+  "reply_draft": "Thanks for reaching out. A support agent will review your request and follow up.",
+  "needs_human": true, "confidence": 0.9
+}
+```
+
+### Policy experiment
+
+Holding the Sonnet proposals and references fixed, I replayed three policies. Costs below are illustrative operational penalties, separate from token charges and the ₹1,997 in eligible simulated approvals.
+
+| Window and opens | Approvals | Reviews | Missed approvals | Estimated total | Per case |
+|---|---:|---:|---:|---:|---:|
+| 24 h, zero | 2 | 9 | 1 | ₹280 | ₹23.33 |
+| 24 h, 0–2 (selected) | 3 | 8 | 0 | ₹160 | ₹13.33 |
+| 48 h, 0–4 | 3 | 8 | 0 | ₹160 | ₹13.33 |
+
+No policy produced an incorrect approval against these references. Each review costs ₹20, a missed eligible refund ₹100, a missed high-risk escalation ₹500 and a wrong refund its amount. Overlapping omission penalties use the higher value. Only T-1012 changed under the zero-opens rule. The extra referral and missed approval cost ₹120 together.
