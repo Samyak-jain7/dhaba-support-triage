@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T07:47:25.337Z"
+    "updated_at": "2027-01-01T09:49:43.799Z"
   },
   "policy": {
     "ponytail": "full",
@@ -611,6 +611,17 @@
       "source": "Samyak, final assignment review and push request",
       "tags": [],
       "recorded_at": "2027-01-01T07:47:25.135Z",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-104092fa",
+      "title": "README system design and Genesis workflow",
+      "text": "Added distinct diagrams of the implemented service and proposed outage design. Documented requirements, milestone evidence, human steering and independent refund and escalation decisions. Verified both diagrams in a local Mermaid 11.17.2 render at README width, checked internal links and counts, and reran the full test suite with 189 passing. Prior gate receipts describe their original source revisions.",
+      "source": "Samyak, README follow-up after the email draft",
+      "tags": [],
+      "recorded_at": "2027-01-01T09:49:43.570Z",
       "paths": [
         "README.md"
       ]
@@ -1619,11 +1630,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T07:47:25.319Z",
+    "at": "2027-01-01T09:49:43.776Z",
     "revision": {
-      "commit": "14d0bae6cef322d14f62a414d917c0582d32814b",
+      "commit": "ce245358e8a1984bc69e5f3fcd80feaef8f8a887",
       "dirty": true,
-      "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72"
+      "source_hash": "389666b2ff519a1aeeaa86d9d3d1718ba4622bba22a3a3b4d71ee322848773f1"
     },
     "active_task": null,
     "next_action": "Review completed work and choose the next bounded outcome."

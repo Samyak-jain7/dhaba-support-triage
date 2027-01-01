@@ -4,6 +4,8 @@
 
 **Replay runs by default.** For live inference I chose Haiku 5.5 after comparing it with Sonnet 5.6 on the same 12 cases. Both produced identical final actions and drafts. Haiku cost about 94% less in this small run.
 
+[Run locally](#run-locally) · [System design](#system-design) · [Model comparison](#why-haiku) · [How I used Genesis](#how-i-used-ai)
+
 ## Run locally
 
 From the repository root on macOS or Linux, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and have `curl` available. The first two commands require internet access to install Python 3.13 and the locked dependencies. No Claude account is needed for the remaining steps.
@@ -144,7 +146,31 @@ Holding the Sonnet proposals and references fixed, I replayed three policies. Co
 
 No policy produced an incorrect approval against these references. Each review costs ₹20, a missed eligible refund ₹100, a missed high-risk escalation ₹500 and a wrong refund its amount. Overlapping omission penalties use the higher value. Only T-1012 changed under the zero-opens rule. The extra referral and missed approval cost ₹120 together.
 
-## Backend design
+## System design
+
+### How a ticket moves through the service
+
+The [FastAPI endpoint](app/main.py) accepts a ticket from a trusted internal caller. Billing history stays local. The only text eligible to leave the service is a reviewed paraphrase in live mode.
+
+```mermaid
+flowchart TD
+    API["FastAPI · POST /triage"] --> Lookup["Validate and look up ticket ID"]
+    Lookup -->|Same ticket| Cached["Saved response"]
+    Lookup -->|New ID · Replay| Replay["Local recording"]
+    Lookup -->|New ID · Live| Live["Claude · Reviewed text only"]
+    Lookup -->|ID reused with changes| Conflict["409 Conflict"]
+    Replay --> Check["Validate model proposal"]
+    Live --> Check
+    Check -->|Valid and clear| Policy["Refund and review rules"]
+    Billing["Local billing snapshot"] --> Policy
+    Check -->|Miss, failure or abstention| Review["Review without refund"]
+    Policy --> Recheck["Recheck ticket and purchase"]
+    Review --> Recheck
+    Recheck --> Commit[("SQLite · Atomic commit")]
+    Commit --> Result["JSON with localized draft"]
+```
+
+The [coordinator](app/triage.py) runs inference before taking a write lock. If another request wins the race, the second check returns the committed result for an identical payload or a conflict for changed input. If a different ticket already refunded the purchase, the [reply composer](app/replies.py) reflects that before the commit and no second refund is created.
 
 ### What survives a retry today
 
@@ -161,6 +187,21 @@ A crash between writes rolls back both. A lost response after commit returns the
 
 The prototype is synchronous. I have not load-tested it at this rate. At the observed Haiku mean of roughly 1.85 seconds, 50 arrivals per second would imply about 92 concurrent requests if latency held. The provider quota and tail latency determine the safe limit.
 
+```mermaid
+flowchart TD
+    Ingress["50 tickets per second"] --> Save[("PostgreSQL · Job ledger")]
+    Save -->|Storage unavailable| Retry["503 · Retry-After"]
+    Save -->|New job| Queue["Bounded queue of job IDs"]
+    Queue -->|Capacity available| Worker["Rate-limited Claude workers"]
+    Worker -->|Valid proposal| Policy["Apply local policy"]
+    Queue -->|Saturated| Review["Review without refund"]
+    Worker -->|Provider outage| Review
+    Policy --> Ledger[("Decision and outbox")]
+    Review --> Ledger
+    Ledger -->|After commit| Reply["Result or handoff notice"]
+    Ledger -->|Refund approved| Outbox["Worker calls payment provider"]
+```
+
 1. **Accept work durably.** Move the ledger to PostgreSQL. Insert a job keyed by ticket ID and request hash before queueing. Store a reference to the access-controlled ticket source, job state, retry count, lease expiry and next attempt time. Queue only the job ID. Retries reuse the same job or completed decision.
 2. **Keep the queue bounded.** Limit concurrent calls and enforce request and token quotas. Use short leases, backoff with jitter and a retry budget. Pause model calls during sustained timeouts or rate limits. Prioritize possible fraud and duplicate debits for human review.
 3. **Give a truthful response.** While the model is unavailable, persist a review handoff with zero automatic refund and a localized acknowledgement. For example, “We received your request. A support agent will check it before any refund is approved.” If even the handoff cannot be saved, return 503 with `Retry-After`. Ask the client to retry using the same ID. Never claim the request was queued before it was stored.
@@ -172,7 +213,17 @@ The prototype is synchronous. I have not load-tested it at this rate. At the obs
 
 ## How I used AI
 
-Codex wrote approximately **100% of the application and test code** and helped with evaluation and documentation. Claude supplied runtime proposals. I chose the policies, corrected reference decisions, reviewed milestone evidence through Genesis and directed the switch to Haiku. I wrote no implementation code by hand, so I have no hand-written example to report.
+### How I steered Codex with Genesis
+
+I used my own **Genesis** setup as a development harness for Codex. It helped me turn the brief into [six functional requirements, three non-functional requirements and nine acceptance criteria](SPEC.md). For example, the service had to prevent duplicate refunds (FR-4) and keep identifying details out of logs (NFR-1). I could check those requirements against concurrent retries (AC-4) and privacy tests (AC-5).
+
+The [implementation plan](.genesis/PLAN.md) linked each milestone to its requirements, files and executable checks. Codex could implement and test each milestone autonomously. I used the Genesis dashboard to follow the active task, review [recorded decisions](.genesis/project.json) and inspect [test results tied to the code revision](.genesis/evidence/). I reviewed the higher-risk milestones before work moved on.
+
+One decision I changed was how refunds interact with escalation. The first design blocked every refund that needed human review. I separated the two decisions so an eligible refund could go ahead while a person investigated a disputed AutoPay mandate. [The policy tests](tests/test_policy.py) check both outcomes together, including what happens when usage exceeds the refund limit.
+
+### Authorship and lessons
+
+Codex wrote approximately **100% of the application and test code** and helped with evaluation and documentation. Claude supplied runtime proposals. I chose the policies, corrected reference decisions and directed the switch to Haiku. I wrote no implementation code by hand, so I have no hand-written example to report.
 
 My most useful prompt to Codex concerned replay and policy changes.
 
