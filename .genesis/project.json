@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T07:44:59.243Z"
+    "updated_at": "2027-01-01T07:47:25.337Z"
   },
   "policy": {
     "ponytail": "full",
@@ -600,6 +600,17 @@
       "source": "Samyak, comparison evidence annotation",
       "tags": [],
       "recorded_at": "2027-01-01T07:44:59.020Z",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "KNOWLEDGE-ab0a6f79",
+      "title": "Final assignment review before GitHub push",
+      "text": "Verified a clean Git export with empty home and uv cache, 189 passing tests, offline evaluation and the README HTTP example. Both recorded batches produced all 12 matching responses plus identical stored retries through POST, with exactly three simulated refunds per isolated database and metadata-only logs. Verified README cases, injection outputs, prompt and links. No hand-written implementation example exists. README discloses this explicitly. GitHub push only, no hiring access change or submission.",
+      "source": "Samyak, final assignment review and push request",
+      "tags": [],
+      "recorded_at": "2027-01-01T07:47:25.135Z",
       "paths": [
         "README.md"
       ]
@@ -1608,9 +1619,9 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T07:44:59.222Z",
+    "at": "2027-01-01T07:47:25.319Z",
     "revision": {
-      "commit": "7f9c85a0ad4afc30aa4d4aeede4b1e089c3d6adb",
+      "commit": "14d0bae6cef322d14f62a414d917c0582d32814b",
       "dirty": true,
       "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72"
     },
