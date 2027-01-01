@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T07:41:22.871Z"
+    "updated_at": "2027-01-01T07:41:55.570Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "planning",
+    "phase": "build",
     "status": "active",
-    "active_task": null,
+    "active_task": "P6",
     "blocker": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "next_action": "P6 verified at 896ce5c. All 189 tests passed, both model replays matched 12/12, setup and HTTP retries passed in a clean export. Local delivery ready for Samyak to review. No push or submission."
   },
   "commands": {},
   "workflow": {
@@ -61,7 +61,12 @@
       "at": "2027-01-01T07:41:13.297Z",
       "source_hash": "d84a6858e4b2d855b0df3bc5150c2c18880da1643ebae9c97b7ec8dd7ea6db62"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "Samyak",
+      "reason": "Approve the amended plan and finish both checks",
+      "at": "2027-01-01T07:41:36.432Z",
+      "source_hash": "d84a6858e4b2d855b0df3bc5150c2c18880da1643ebae9c97b7ec8dd7ea6db62"
+    }
   },
   "artifacts": [
     {
@@ -1100,7 +1105,7 @@
     {
       "id": "P6",
       "outcome": "Verify the clean-machine run and document results, outage design and authorship (60 min)",
-      "state": "queued",
+      "state": "active",
       "risk": "low",
       "owner": "Codex",
       "scope": [
@@ -1196,7 +1201,7 @@
     {
       "id": "P6-MODEL",
       "outcome": "Verify the requested Haiku 5.5 default and configurable Sonnet 5.6 in the shared provider",
-      "state": "queued",
+      "state": "done",
       "risk": "low",
       "owner": "Codex",
       "scope": [
@@ -1230,17 +1235,59 @@
           "kind": "command",
           "command": "uv run --locked python -m pytest -q tests/test_clean_run.py tests/test_api.py tests/test_model.py tests/test_evaluate.py",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P6-MODEL-verify-ef387104-d75a-4f17-9199-0be713e06613.json",
+            "hash": "1009cd1707a6b5b8096c6cfbb4a4ca6b7d66884c6fbbf4b28ccc05647bce411f",
+            "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+            "config_hash": "03d581b74f4b68a39a1da25f1f9bbcf8669c792cf5b397e5ee5e668bd9aa5bb9",
+            "observed_at": "2027-01-01T07:41:46.381Z"
+          }
         }
       ],
-      "next_action": "Verify user-requested change from commit 844869f. Run both model configurations offline and repeat P6 verification.",
+      "next_action": "Both configurations passed 49 tests each. All 24 saved results reproduced. Cross-model misses blocked. Haiku is the primary live model.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2027-01-01T07:41:13.138Z",
-      "updated_at": "2027-01-01T07:41:13.138Z"
+      "updated_at": "2027-01-01T07:41:55.383Z",
+      "base_manifest": {
+        ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
+        "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
+        "README.md": "8ccd2ef156c40df5de47b6dba997f4474f6e388664a36b5c7d6a30d09b58f8a5",
+        "SPEC.md": "7ee6f416fd42fb6aa54a84411d83399759ae600fc076a0aff755a24fa6ac1656",
+        "app/__init__.py": "8ecf6b8bf04aa24e8fb8a5929363882e16e865923dba5e80f6c7a85207425df0",
+        "app/logging_config.py": "f4cb38afb1e73cfb44b62571d8c0d0bcab0aead03b6f24c4d0ae8891e837a4da",
+        "app/main.py": "036e5f204a0984ed000eb47962767da3b4e354d9189960c5fe321ca690d37a3f",
+        "app/model.py": "cfda0ccd61f621741af3092b9092a2ce386bfe0b930c23feaf2e48f9ece79541",
+        "app/policy.py": "59cc916c1eed99a200bc11b92a3504a625164cc450cb6cf51e1b4c41e168bce6",
+        "app/replay.py": "f3c74b6677d6f63b8b8174c53256ab7c6c2a1be1f5f3a47a3853bd657650e220",
+        "app/replies.py": "bd68d7d8a6b545918e6ab880ed51006d22c2c9dc0a6a7d8bdfff48f31339f4d6",
+        "app/schemas.py": "6d129be6a27d28197bfe2cebbaf5b9f312c0fbfb2abace4730ed7a706909e766",
+        "app/storage.py": "ea69cd24f790489b1a30eb6347675bd6db2dc3c46ba29c0ccb801e52016e3592",
+        "app/triage.py": "19d6ce275318b42d0112c59f85f66a0ca5ca07d57ded545f19f01c7a245c1dd3",
+        "evaluate.py": "3a881e034877e2c88bd9d8e4d626c6b3b9e153925cd2693ac5ce919484db92c0",
+        "fixtures/README.md": "956e940d54b01d3372cdebd5c4eb7389555cca401d3e920a1a4c810b047e3047",
+        "fixtures/proposals.json": "2f93e6ecb73b865fb814a18fd1f43b3620be771f2ddcae0e0ab712b822e3b0df",
+        "fixtures/reference.json": "f15f66ad8093311cae5427ac07496f651426dbe88905f0c9d0cc10db1cb0152e",
+        "fixtures/reviewed_inputs.json": "75c011073dbbfb36b227bfb379294d4b3c6f3529f15c2a19d91592c2c6cd66d9",
+        "fixtures/ticket.json": "0e0daffe597c2475cb45afdc709c364c7e8da18155214372b65f5b121c0f6023",
+        "pyproject.toml": "c2e8d48d30fc4b3404823e1b0ff90cda0835729c5aab389c859188682e702f59",
+        "tests/test_api.py": "3b54a363afc786ab123401e28c6a063bfa0a4badf9b4182295f9502083218a78",
+        "tests/test_clean_run.py": "ad73ef20a23a5284c69d61589be50053f82de705f81af8057f692684c5828198",
+        "tests/test_contracts.py": "fbee03f2c717ae824dabe11d8445bb892b1c9d93502a012b0087e9bba65a1c3f",
+        "tests/test_evaluate.py": "10720b612623e91b33aa84d13e6553eb7861512db040992ba4d1db8f710f2d5d",
+        "tests/test_model.py": "f793c19d688e65e46c8bf14abda4c2faa7bccb4f82b07cda6622665ba0723c5a",
+        "tests/test_policy.py": "7e8fcc18bde221c77e96046867b2980b921e6e05fac03a29b7948bfd00356777",
+        "tests/test_privacy.py": "27d60e6b7ab661bfaa08eb55a1db6b271af14fee8d2b646e20dd78707d91ca76",
+        "tests/test_recovery.py": "e933ff24bb4c090ada0119be329c912b9fc25ba3bdbcaabc7354522eb846a0a0",
+        "tests/test_replay.py": "3a72b458291a4adb246a464a14bc843fca88eec1f0108c066f94070ea848c917",
+        "tests/test_replies.py": "def6e9e96105eff05888f65c8a39b516ee487c11b7e97086c2f9940913c8c217",
+        "tests/test_storage.py": "13bb7c163135a0f16b28a749ef4afb4238b143f4296105f2fe5e2f8a452669c9",
+        "tests/test_triage.py": "59fe6ba97ab537bdf5a66a44bf1a9f643dd42d8be43a3426b9b6e097f1889694",
+        "uv.lock": "b52ec949e5e72da801918f6892fa51325a6652fb18ff490ab150de9bec32a799"
+      }
     }
   ],
   "learning_proposals": [],
@@ -1460,6 +1507,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T07:40:25.736Z"
+    },
+    {
+      "id": "ef387104-d75a-4f17-9199-0be713e06613",
+      "task": "P6-MODEL",
+      "kind": "gate",
+      "command": "uv run --locked python -m pytest -q tests/test_clean_run.py tests/test_api.py tests/test_model.py tests/test_evaluate.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 64148,
+      "child_pid": 64284,
+      "started_at": "2027-01-01T07:41:43.680Z",
+      "status": "passed",
+      "before_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+      "config_hash": "03d581b74f4b68a39a1da25f1f9bbcf8669c792cf5b397e5ee5e668bd9aa5bb9",
+      "environment": {
+        "node": "v26.0.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T07:41:46.381Z"
     }
   ],
   "authorizations": [],
@@ -1467,14 +1538,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T07:41:22.846Z",
+    "at": "2027-01-01T07:41:55.552Z",
     "revision": {
-      "commit": "896ce5c7184b8f6ff101dd054067a4a55950bd71",
+      "commit": "857750576276d37d7b9fe084509eb23310c9ba54",
       "dirty": true,
       "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72"
     },
-    "active_task": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "active_task": "P6",
+    "next_action": "P6 verified at 896ce5c. All 189 tests passed, both model replays matched 12/12, setup and HTTP retries passed in a clean export. Local delivery ready for Samyak to review. No push or submission."
   },
   "legacy": null
 }

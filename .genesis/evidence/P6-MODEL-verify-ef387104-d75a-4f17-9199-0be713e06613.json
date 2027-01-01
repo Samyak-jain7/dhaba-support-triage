@@ -1,0 +1,30 @@
+{
+  "task": "P6-MODEL",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "ef387104-d75a-4f17-9199-0be713e06613",
+  "command": "uv run --locked python -m pytest -q tests/test_clean_run.py tests/test_api.py tests/test_model.py tests/test_evaluate.py",
+  "started_at": "2027-01-01T07:41:43.680Z",
+  "observed_at": "2027-01-01T07:41:46.381Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": ".................................................                        [100%]\n49 passed in 2.32s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "857750576276d37d7b9fe084509eb23310c9ba54",
+    "dirty": true
+  },
+  "source_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+  "before_hash": "7fe460dc3a81dceeda0a00d47f40e997cd23712737228b5af48da42106fc8b72",
+  "config_hash": "03d581b74f4b68a39a1da25f1f9bbcf8669c792cf5b397e5ee5e668bd9aa5bb9",
+  "environment": {
+    "node": "v26.0.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "1009cd1707a6b5b8096c6cfbb4a4ca6b7d66884c6fbbf4b28ccc05647bce411f"
+}
