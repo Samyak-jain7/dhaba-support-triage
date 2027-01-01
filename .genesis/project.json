@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-31T06:00:48.208Z",
-    "updated_at": "2027-01-01T07:31:41.233Z"
+    "updated_at": "2027-01-01T07:35:00.481Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "P5",
+    "active_task": "P6",
     "blocker": null,
-    "next_action": "Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6."
+    "next_action": "P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks."
   },
   "commands": {},
   "workflow": {
@@ -298,13 +298,14 @@
       "id": "DECISION-a723f811",
       "title": "Claude proposals and policy-aware replies",
       "text": "Use Claude Sonnet 5.6 via the Anthropic Python SDK for explicit live inference. Request policy-independent intent and acknowledgement. Apply financial rules locally and compose the final localized response after duplicate and policy checks. No live call authorized by design selection.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "Samyak, provider and replay refinements",
       "recorded_at": "2026-12-31T11:49:10.665Z",
       "paths": [
         "SPEC.md"
       ],
-      "tags": []
+      "tags": [],
+      "superseded_by": "DECISION-2cb1b14b"
     },
     {
       "id": "DECISION-e18149a9",
@@ -420,6 +421,21 @@
         "evaluate.py"
       ],
       "tags": []
+    },
+    {
+      "id": "DECISION-2cb1b14b",
+      "title": "Haiku 5.5 primary with Sonnet 5.6 override",
+      "text": "Samyak extended P6 to select Haiku 5.5 as the primary live model and retain Sonnet 5.6 using CLAUDE_MODEL. This replaces the original Sonnet-only line under FR-3 and FR-5 in the approved specification. Keep keyless synthetic replay as default and match recorded replay to the configured model. Use reviewed messages, policy-independent proposals and localized final replies. Include the measured comparison in README. No new live inference requested.",
+      "status": "accepted",
+      "source": "Samyak, P5 approval and P6 model change",
+      "recorded_at": "2027-01-01T07:35:00.138Z",
+      "paths": [
+        "SPEC.md",
+        "app/model.py",
+        "README.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-a723f811"
     }
   ],
   "knowledge": [
@@ -961,7 +977,7 @@
     {
       "id": "P5",
       "outcome": "Evaluate isolated runs and prepare the 12-case evidence for review (45 min)",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": "Codex",
       "scope": [
@@ -1015,8 +1031,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/P5-independent-review-ad277b80-803f-48c9-b867-74aedab5537d.json",
+            "hash": "b83f4ffb56acfdbae1eb34062463924dddd3b3cf2fa49774a6ffd523b9766bf9",
+            "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71",
+            "config_hash": "46ca4678fb48144993db83d650843225bfe6da43e0a5ef547b182931f16b1b99",
+            "observed_at": "2027-01-01T07:34:32.002Z"
+          }
         }
       ],
       "next_action": "Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6.",
@@ -1025,7 +1047,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.446Z",
-      "updated_at": "2027-01-01T07:31:41.054Z",
+      "updated_at": "2027-01-01T07:34:32.260Z",
       "base_manifest": {
         ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
         "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
@@ -1061,7 +1083,7 @@
     {
       "id": "P6",
       "outcome": "Verify the clean-machine run and document results, outage design and authorship (60 min)",
-      "state": "queued",
+      "state": "active",
       "risk": "low",
       "owner": "Codex",
       "scope": [
@@ -1106,13 +1128,47 @@
           "evidence": null
         }
       ],
-      "next_action": "Use 45 min for the 50 requests/sec outage design and 15 min for disclosure. Include exact clean setup, all 12 case rows, both attack outputs, coverage and caveats, personal verdicts only as supplied, operational precision, schema and a diagnostic aid. Document real AI use and no hand-coded contribution. Verify a fresh offline run and review for leakage. Do not publish.",
+      "next_action": "P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T13:00:19.545Z",
-      "updated_at": "2026-12-31T13:00:19.545Z"
+      "updated_at": "2027-01-01T07:35:00.310Z",
+      "base_manifest": {
+        ".gitignore": "9dc74a922bdde2acd53c04acd8527b7677c350546c4584fb81bea1e60c0a8008",
+        "AGENTS.md": "89a345a17fa4c083edfe90f44bdefcda04e9221f506bb62fc46bff520a5cccda",
+        "SPEC.md": "7ee6f416fd42fb6aa54a84411d83399759ae600fc076a0aff755a24fa6ac1656",
+        "app/__init__.py": "8ecf6b8bf04aa24e8fb8a5929363882e16e865923dba5e80f6c7a85207425df0",
+        "app/logging_config.py": "f4cb38afb1e73cfb44b62571d8c0d0bcab0aead03b6f24c4d0ae8891e837a4da",
+        "app/main.py": "036e5f204a0984ed000eb47962767da3b4e354d9189960c5fe321ca690d37a3f",
+        "app/model.py": "5d8286bcf6378438ca103204c35b6b1beb4cdd8c222cfac127a174bebc7330ff",
+        "app/policy.py": "59cc916c1eed99a200bc11b92a3504a625164cc450cb6cf51e1b4c41e168bce6",
+        "app/replay.py": "f3c74b6677d6f63b8b8174c53256ab7c6c2a1be1f5f3a47a3853bd657650e220",
+        "app/replies.py": "bd68d7d8a6b545918e6ab880ed51006d22c2c9dc0a6a7d8bdfff48f31339f4d6",
+        "app/schemas.py": "6d129be6a27d28197bfe2cebbaf5b9f312c0fbfb2abace4730ed7a706909e766",
+        "app/storage.py": "ea69cd24f790489b1a30eb6347675bd6db2dc3c46ba29c0ccb801e52016e3592",
+        "app/triage.py": "19d6ce275318b42d0112c59f85f66a0ca5ca07d57ded545f19f01c7a245c1dd3",
+        "evaluate.py": "3a881e034877e2c88bd9d8e4d626c6b3b9e153925cd2693ac5ce919484db92c0",
+        "fixtures/README.md": "956e940d54b01d3372cdebd5c4eb7389555cca401d3e920a1a4c810b047e3047",
+        "fixtures/proposals.json": "2f93e6ecb73b865fb814a18fd1f43b3620be771f2ddcae0e0ab712b822e3b0df",
+        "fixtures/reference.json": "f15f66ad8093311cae5427ac07496f651426dbe88905f0c9d0cc10db1cb0152e",
+        "fixtures/reviewed_inputs.json": "75c011073dbbfb36b227bfb379294d4b3c6f3529f15c2a19d91592c2c6cd66d9",
+        "fixtures/ticket.json": "0e0daffe597c2475cb45afdc709c364c7e8da18155214372b65f5b121c0f6023",
+        "pyproject.toml": "c2e8d48d30fc4b3404823e1b0ff90cda0835729c5aab389c859188682e702f59",
+        "tests/test_api.py": "3b54a363afc786ab123401e28c6a063bfa0a4badf9b4182295f9502083218a78",
+        "tests/test_contracts.py": "fbee03f2c717ae824dabe11d8445bb892b1c9d93502a012b0087e9bba65a1c3f",
+        "tests/test_evaluate.py": "10720b612623e91b33aa84d13e6553eb7861512db040992ba4d1db8f710f2d5d",
+        "tests/test_model.py": "f793c19d688e65e46c8bf14abda4c2faa7bccb4f82b07cda6622665ba0723c5a",
+        "tests/test_policy.py": "7e8fcc18bde221c77e96046867b2980b921e6e05fac03a29b7948bfd00356777",
+        "tests/test_privacy.py": "27d60e6b7ab661bfaa08eb55a1db6b271af14fee8d2b646e20dd78707d91ca76",
+        "tests/test_recovery.py": "e933ff24bb4c090ada0119be329c912b9fc25ba3bdbcaabc7354522eb846a0a0",
+        "tests/test_replay.py": "3a72b458291a4adb246a464a14bc843fca88eec1f0108c066f94070ea848c917",
+        "tests/test_replies.py": "def6e9e96105eff05888f65c8a39b516ee487c11b7e97086c2f9940913c8c217",
+        "tests/test_storage.py": "13bb7c163135a0f16b28a749ef4afb4238b143f4296105f2fe5e2f8a452669c9",
+        "tests/test_triage.py": "59fe6ba97ab537bdf5a66a44bf1a9f643dd42d8be43a3426b9b6e097f1889694",
+        "uv.lock": "b52ec949e5e72da801918f6892fa51325a6652fb18ff490ab150de9bec32a799"
+      }
     }
   ],
   "learning_proposals": [],
@@ -1143,6 +1199,15 @@
       "task": "P4",
       "human": "Samyak",
       "reason": "Samyak explicitly approved P4 and requested P5 with live Claude evaluation of the 12 sanitized tickets.",
+      "revision": null
+    },
+    {
+      "id": "ad277b80-803f-48c9-b867-74aedab5537d",
+      "at": "2027-01-01T07:34:32.002Z",
+      "action": "approve",
+      "task": "P5",
+      "human": "Samyak",
+      "reason": "Samyak approved P5 following the live model comparison and requested P6 with Haiku 5.5 primary and Sonnet configurable.",
       "revision": null
     }
   ],
@@ -1297,14 +1362,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T07:31:41.212Z",
+    "at": "2027-01-01T07:35:00.464Z",
     "revision": {
-      "commit": "4a4c5a6d7884fd5ab6888e69e0088e686c9dec6d",
+      "commit": "5308b2892c94fb6747877cca3017bf593f44ea4b",
       "dirty": true,
       "source_hash": "c7f44c869607903683cc05511f36f0a1489905979a2b09901d8011a234e9cd71"
     },
-    "active_task": "P5",
-    "next_action": "Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6."
+    "active_task": "P6",
+    "next_action": "P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks."
   },
   "legacy": null
 }

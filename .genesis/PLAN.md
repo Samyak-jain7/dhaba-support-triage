@@ -42,17 +42,17 @@
 
 ### P5 — Evaluate isolated runs and prepare the 12-case evidence for review (45 min)
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-5, FR-6, NFR-1, NFR-2, AC-1, AC-6, AC-7, AC-9
 - scope: evaluate.py, tests/test_evaluate.py, fixtures
-- gates: verify: uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py, independent-review: pending
+- gates: verify: uv run --locked python -m pytest -q tests/test_evaluate.py tests/test_replay.py, independent-review: pass
 - next: Review P5 and the private model comparison. Haiku and Sonnet produced the same 12 final decisions and drafts. Haiku had one extra raw severity error, 93.9% lower estimated token cost and 11.1% lower median latency. Default unchanged. P5 independent review pending before P6.
 
 ### P6 — Verify the clean-machine run and document results, outage design and authorship (60 min)
 
-- state/risk: queued / low
+- state/risk: active / low
 - requirements: FR-1, FR-5, FR-6, NFR-1, NFR-2, NFR-3, AC-1, AC-5, AC-6, AC-7
 - scope: README.md, tests/test_clean_run.py
 - gates: verify: uv run --locked python -m pytest -q
-- next: Use 45 min for the 50 requests/sec outage design and 15 min for disclosure. Include exact clean setup, all 12 case rows, both attack outputs, coverage and caveats, personal verdicts only as supplied, operational precision, schema and a diagnostic aid. Document real AI use and no hand-coded contribution. Verify a fresh offline run and review for leakage. Do not publish.
+- next: P5 approved. Switching the shared live and recorded model selection to Haiku 5.5 with Sonnet 5.6 configurable. Verify both private replays offline before README and clean-run checks.
 
