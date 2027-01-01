@@ -57,6 +57,9 @@ def test_keyless_http_and_isolated_evaluation(clean_env, tmp_path):
 
             ticket = json.loads((ROOT / "fixtures/ticket.json").read_bytes())
             with httpx.Client(base_url=address.group(), trust_env=False) as client:
+                schema = client.get("/openapi.json").json()
+                body = schema["paths"]["/triage"]["post"]["requestBody"]["content"]["application/json"]
+                assert body["examples"]["demo"]["value"] == ticket
                 first = client.post("/triage", json=ticket)
                 retry = client.post("/triage", json=ticket)
                 assert first.status_code == retry.status_code == 200
@@ -81,3 +84,17 @@ def test_keyless_http_and_isolated_evaluation(clean_env, tmp_path):
         assert result["sources"] == {"synthetic": 1}
         assert result["metrics"]["cost_inr"]["total"] == expected_cost
         assert db.read_bytes() == original
+
+
+def test_demo_ignores_live_settings_and_uses_disposable_storage(clean_env, tmp_path):
+    db = tmp_path / "existing.sqlite3"
+    db.write_bytes(b"leave this file alone")
+    env = clean_env | {"MODEL_MODE": "live", "REPLAY_PATH": "missing.json", "TRIAGE_DB": str(db)}
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "demo.py")], cwd=tmp_path, env=env,
+        capture_output=True, text=True, check=True, timeout=15,
+    )
+    assert "POST /triage: synthetic" in proc.stdout
+    assert '"amount_inr": 249' in proc.stdout
+    assert "Retry: stored decision returned unchanged." in proc.stdout
+    assert db.read_bytes() == b"leave this file alone"

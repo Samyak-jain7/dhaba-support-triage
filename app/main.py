@@ -1,12 +1,13 @@
 """Run with uv run --locked uvicorn app.main:app. Replay is the default."""
 
+import json
 import os
 from functools import cache
 from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import Body, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -59,8 +60,19 @@ def create_app(
         log_request(ref, response.status_code, mode, request.state.inference, start)
         return response
 
+    examples = None
+    if synthetic:
+        examples = {
+            "demo": {
+                "summary": "Synthetic renewal refund",
+                "value": json.loads((FIXTURES / "ticket.json").read_bytes()),
+            }
+        }
+
     @api.post("/triage", response_model=TriageResponse)
-    def post_triage(ticket: Ticket, request: Request) -> TriageResponse | JSONResponse:
+    def post_triage(
+        request: Request, ticket: Ticket = Body(openapi_examples=examples)
+    ) -> TriageResponse | JSONResponse:
         def infer() -> ModelProposal:
             try:
                 if synthetic:
