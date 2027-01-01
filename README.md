@@ -8,23 +8,22 @@
 
 ## Run locally
 
-From the repository root on macOS or Linux, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and have `curl` available. The first two commands require internet access to install Python 3.13 and the locked dependencies. No Claude account is needed for the remaining steps.
+**All you need is [uv](https://docs.astral.sh/uv/getting-started/installation/).** The demo needs no API key, Claude account or database setup.
+
+1. Clone the repo or choose **Code → Download ZIP** on GitHub and extract it.
+2. Install uv if needed. With Homebrew, run `brew install uv`. On Windows, run `winget install --id=astral-sh.uv -e`. See the [installation guide](https://docs.astral.sh/uv/getting-started/installation/) for Linux and other options.
+3. Open a terminal in the folder containing `pyproject.toml` and run one command.
 
 ```sh
-uv python install 3.13
-uv sync --locked
-uv run --offline --locked python -m pytest -q
-uv run --offline --locked python evaluate.py --labels fixtures/reference.json
-MODEL_MODE=replay TRIAGE_DB=demo.sqlite3 uv run --offline --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run --locked demo.py
 ```
 
-In another terminal, run this twice from the repository root.
+The first run needs internet access. uv downloads Python 3.13 if needed and installs the locked dependencies. If your terminal cannot find `uv`, reopen it after installation.
 
-```sh
-curl -i http://127.0.0.1:8000/triage -H 'Content-Type: application/json' --data-binary @fixtures/ticket.json
-```
+The demo submits a [synthetic ticket](fixtures/ticket.json) to `POST /triage` twice inside the process. It prints a simulated **₹249 approval**, then `Retry: stored decision returned unchanged.` It exits and removes its temporary database. To repeat it without network access, run `uv run --offline --locked demo.py`.
 
-The [synthetic ticket](fixtures/ticket.json) has one successful renewal and two app opens. On a fresh database, expect HTTP 200 and `X-Inference: synthetic`, then `X-Inference: stored` with the same JSON.
+<details>
+<summary>See the expected response</summary>
 
 ```json
 {
@@ -37,23 +36,28 @@ The [synthetic ticket](fixtures/ticket.json) has one successful renewal and two 
 }
 ```
 
-Open [the API docs](http://127.0.0.1:8000/docs) for the schema. Send one ticket per request. Invalid input returns 422, a changed payload under an existing ID returns 409, and unavailable storage returns 503. A replay miss returns a review draft with zero refund and `X-Inference: replay_miss`. Check the header when interpreting a 200.
+</details>
 
-### Optional live inference and model selection
-
-Live requests use Anthropic credits. Exit the demo server, authenticate with [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) or a locally configured `ANTHROPIC_API_KEY`, and start **one** server below. Use the same curl example.
+### Try the API in a browser
 
 ```sh
-# Haiku 5.5 is the default live model.
-MODEL_MODE=live TRIAGE_DB=haiku.sqlite3 uv run --locked uvicorn app.main:app
-
-# Start a separate run with Sonnet 5.6.
-MODEL_MODE=live CLAUDE_MODEL=claude-sonnet-5-6 TRIAGE_DB=sonnet.sqlite3 uv run --locked uvicorn app.main:app
+uv run --locked uvicorn app.main:app
 ```
 
-`CLAUDE_MODEL` accepts `claude-haiku-5-5` or `claude-sonnet-5-6` at startup. This setting supersedes the original Sonnet choice in [the design spec](SPEC.md). It also selects the model version for recorded replay and the evaluator. Switching models does not invalidate an existing ticket decision. Use separate databases to compare models.
+Open [the API docs](http://127.0.0.1:8000/docs), expand **POST /triage**, click **Try it out**, then **Execute**. The sample is prefilled. On a fresh database, the first response shows `X-Inference: synthetic`. Click **Execute** again to see `X-Inference: stored` with the same JSON.
 
-Only a locally reviewed paraphrase can go to Claude. The bundled mapping covers the synthetic example. New inputs require reviewed text in `REVIEWED_INPUTS_PATH`. A missing or unsafe mapping sends nothing and routes to review. This manual step limits coverage for new traffic. The [fixture guide](fixtures/README.md) explains version matching and how to prepare private inputs.
+The docs load Swagger UI from a CDN. If you are offline, use the demo above or the [curl example](fixtures/README.md#send-the-example-with-curl). The server keeps decisions in `triage.sqlite3`. Press **Ctrl+C** to stop it. If port 8000 is busy, append `--port 8001` and open [port 8001](http://127.0.0.1:8001/docs).
+
+### Optional checks
+
+```sh
+uv run --locked python -m pytest -q
+uv run --locked python evaluate.py --labels fixtures/reference.json
+```
+
+The evaluator uses a separate database. For curl, recorded replay, or paid live inference with Haiku or Sonnet, see the [fixture and configuration guide](fixtures/README.md).
+
+Send one ticket per request. Invalid input returns 422, a changed payload under an existing ID returns 409, and unavailable storage returns 503. An unknown replay input returns a review draft with zero refund and `X-Inference: replay_miss`. Check the header when interpreting a 200.
 
 ## Decision rules
 
